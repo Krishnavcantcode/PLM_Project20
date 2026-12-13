@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Project 20 - Final Presentation</title>
+<style>
+@page { size: 13.333in 7.5in; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "DejaVu Sans", Arial, sans-serif; color: #1d2433; }
+.s { width: 13.333in; height: 7.5in; position: relative; overflow: hidden; page-break-after: always; padding: 0.42in 0.55in 0.4in; }
+.s h1 { margin: 0 0 4px; color: #14284b; font-size: 27pt; }
+.s .k { color: #e0a526; font-weight: bold; font-size: 11pt; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 2px; }
+.bar { position: absolute; left: 0; top: 0; width: 0.16in; height: 100%; background: #14284b; }
+.pn { position: absolute; right: 0.4in; bottom: 0.22in; font-size: 10pt; color: #7c8db0; }
+.ft { position: absolute; left: 0.55in; bottom: 0.22in; font-size: 9pt; color: #7c8db0; }
+.cols { display: flex; gap: 0.3in; margin-top: 10px; }
+.c { flex: 1; }
+p, li { font-size: 13pt; line-height: 1.38; margin: 3px 0; }
+ul { margin: 4px 0; padding-left: 22px; }
+table { border-collapse: collapse; width: 100%; font-size: 11.5pt; }
+th { background: #14284b; color: #fff; padding: 5px 7px; text-align: left; }
+td { border-bottom: 1px solid #d6dde8; padding: 5px 7px; vertical-align: top; }
+tr.hl td { background: #fff4d6; font-weight: bold; }
+img { max-width: 100%; display: block; }
+.box { background: #f2f5fa; border-left: 6px solid #e0a526; padding: 9px 14px; margin: 8px 0; font-size: 13pt; }
+.big { font-size: 40pt; color: #14284b; font-weight: bold; line-height: 1; }
+.lbl { font-size: 11pt; color: #4a5568; }
+.kpi { flex: 1; border: 1px solid #d6dde8; border-radius: 8px; padding: 12px 14px; }
+.fm { font-family: "DejaVu Sans Mono", monospace; background: #f2f5fa; padding: 1px 6px; border-radius: 3px; font-size: 12pt; }
+.flow { display: flex; align-items: center; gap: 6px; margin: 8px 0; flex-wrap: nowrap; }
+.node { background: #14284b; color: #fff; border-radius: 8px; padding: 9px 10px; font-size: 11pt; text-align: center; flex: 1; }
+.node.a { background: #e0a526; color: #14284b; font-weight: bold; }
+.arr { color: #e0a526; font-size: 18pt; font-weight: bold; }
+.tag { display: inline-block; background: #e8f3ec; color: #2c6b43; border-radius: 4px; padding: 1px 8px; font-size: 10.5pt; font-weight: bold; }
+.tag.no { background: #fde8e8; color: #8a1f1f; }
+.small { font-size: 10.5pt; color: #4a5568; }
+</style></head><body>
+
+<!-- 1 TITLE -->
+<div class="s" style="background:#14284b;color:#fff;padding:0.9in 0.9in;">
+  <div style="color:#e0a526;font-weight:bold;letter-spacing:2px;font-size:13pt;">PROJECT LIFE CYCLE MANAGEMENT &middot; BTECH CAP 501 &middot; FINAL PRESENTATION</div>
+  <div style="font-size:40pt;font-weight:bold;margin-top:26px;line-height:1.15;">Optimizing Retail Inventory Replenishment<br>Using Reinforcement Learning</div>
+  <div style="font-size:18pt;margin-top:14px;color:#dfe7f3;">Project 20 &middot; forecast real Walmart demand, then learn how much to order</div>
+  <div style="margin-top:60px;font-size:15pt;line-height:1.7;">
+    <b>Krishnav Shende</b> &middot; Roll No. 2410807 &middot; Solo project<br>
+    Faculty mentor: Prof. Amrita Banerjee<br>
+    B.Tech CS (AI &amp; ML), Semester 5 &middot; Atlas SkillTech University, uGDX School of Technology &middot; 2026-27
+  </div>
+  <div class="pn" style="color:#b8c4d8;">1</div>
+</div>
+
+<!-- 2 OVERVIEW -->
+<div class="s"><div class="bar"></div>
+<div class="k">Project overview</div><h1>Every day, every store asks: how much do we reorder?</h1>
+<div class="cols">
+<div class="c">
+<div class="box"><b>Too little</b> &rarr; empty shelves, lost sales. On SNAP days these are often low-income families.<br><b>Too much</b> &rarr; cash stuck on the shelf, food spoils.</div>
+<p><b>Objectives</b></p>
+<ul><li>Forecast daily demand for 200 item-store series</li>
+<li>Compare 3 ordering policies: classic rule, forecast-driven rule, <b>Q-learning agent</b></li>
+<li>Deploy as an API with fairness checks and drift monitoring</li></ul>
+<p><b>ML problem type:</b> forecasting (regression on counts) + sequential decisions (reinforcement learning)</p>
+</div>
+<div class="c">
+<p><b>Measurable success criteria (set before modelling)</b></p>
+<table><tr><th>Criterion</th><th>Target</th><th>Result</th></tr>
+<tr><td>Forecast vs naive baseline</td><td>WAPE &le; 0.9 &times; baseline</td><td><span class="tag">28.5% vs 36.3%</span></td></tr>
+<tr><td>Inventory cost</td><td>below classic rule</td><td><span class="tag">&minus;11.0%</span></td></tr>
+<tr><td>Service level (fill rate)</td><td>&ge; 95%</td><td><span class="tag">99.3%</span></td></tr>
+<tr><td>Ethical 1: state gap</td><td>&le; 2 pp</td><td><span class="tag">0.40 pp</span></td></tr>
+<tr><td>Ethical 2: SNAP days</td><td>&ge; non-SNAP &minus; 1 pp</td><td><span class="tag">+0.23 pp</span></td></tr>
+<tr><td>API latency</td><td>&le; 500 ms</td><td><span class="tag">11 ms</span></td></tr></table>
+</div></div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">2</div></div>
+
+<!-- 3 LIFE CYCLE -->
+<div class="s"><div class="bar"></div>
+<div class="k">Life cycle &amp; framework</div><h1>CRISP-DM, with the loop-back that really happened</h1>
+<div class="flow"><div class="node">1 Business<br>understanding</div><div class="arr">&rarr;</div><div class="node">2 Data<br>understanding</div><div class="arr">&rarr;</div><div class="node a">3 Data<br>preparation &#9888;</div><div class="arr">&rarr;</div><div class="node">4 Modelling<br>forecast + RL</div><div class="arr">&rarr;</div><div class="node">5 Evaluation</div><div class="arr">&rarr;</div><div class="node">6 Deployment<br>+ monitoring</div></div>
+<div class="box" style="margin-top:4px;">&#8634; <b>Real loop-back:</b> modelling showed one item with &gt;100% error &rarr; back to data &rarr; found <b>$0.05 price weeks</b> and <b>hidden stock-outs</b> (zero sales &ne; zero demand). Drift detected in production &rarr; back to data &rarr; retrain.</div>
+<div class="cols">
+<div class="c" style="flex:1.4">
+<table><tr><th>Aspect</th><th>CRISP-DM</th><th>TDSP (Microsoft)</th><th>Google ML life cycle</th></tr>
+<tr><td>Emphasis</td><td>6 iterative phases around data</td><td>+ team roles, DevOps, customer acceptance</td><td>automated pipeline vs human project</td></tr>
+<tr><td>Data work</td><td>central</td><td>central + repo standards</td><td>pipeline step</td></tr>
+<tr><td>Operations</td><td>light</td><td>strong</td><td>strongest (MLOps)</td></tr>
+<tr><td>Fit for a solo project</td><td><b>best</b></td><td>role-heavy</td><td>used for deployment</td></tr></table>
+</div>
+<div class="c">
+<p><b>Choice:</b> CRISP-DM as the main map (simple, the course's primary tool).</p>
+<p><b>Plus Google's split:</b> the nightly pipeline (forecast &rarr; order) is automated. Humans decide <i>when to retrain</i> and own <i>accountability</i>.</p>
+<p class="small">Riskiest phase: data preparation (censored demand). Second: modelling, since RL may not beat simple rules.</p>
+</div></div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">3</div></div>
+
+<!-- 4 FEASIBILITY + STAKEHOLDERS -->
+<div class="s"><div class="bar"></div>
+<div class="k">Feasibility, requirements, stakeholders</div><h1>Conditional GO: only if no group is served worse</h1>
+<div class="cols">
+<div class="c">
+<table><tr><th>Dimension</th><th>Analysis</th></tr>
+<tr><td>Technical</td><td><span class="fm">n &ge; 10&middot;d</span>: 130,417 rows vs 14 features &#10003; &middot; latency 11 ms &le; 500 ms &#10003;</td></tr>
+<tr><td>Economic</td><td><span class="fm">&Delta;V = N &times; (a_ML &minus; a_base) &times; v</span> = 73,000 decisions/yr &times; $0.22 saved &asymp; <b>$16k/yr</b> for 200 series. Data and labels cost $0</td></tr>
+<tr><td>Operational</td><td>nightly batch, Docker, manager keeps an override, automatic retrain trigger</td></tr>
+<tr><td>Ethical (veto)</td><td>no personal data; risk = empty shelves on SNAP days &rarr; 2 ethical requirements</td></tr></table>
+<p class="small" style="margin-top:6px">Ethical requirements, measurable: fill-rate gap across CA/TX/WI &le; 2 pp &middot; SNAP-day fill rate &ge; non-SNAP &minus; 1 pp</p>
+</div>
+<div class="c">
+<table><tr><th>Stakeholder</th><th>Role / interest</th><th>Concern</th></tr>
+<tr><td>Store managers</td><td>users</td><td>trust &rarr; needs reasons (SHAP)</td></tr>
+<tr><td>Retail chain owner</td><td>business owner</td><td>cost, speed</td></tr>
+<tr><td>Walmart (M5)</td><td>data owner</td><td>permitted use</td></tr>
+<tr><td>Data subjects &#9733;</td><td>none individually</td><td>sales are aggregated</td></tr>
+<tr><td>SNAP shoppers</td><td>affected community</td><td>food on benefit days</td></tr>
+<tr><td>Regulators</td><td>consumer / food-waste</td><td>accountability</td></tr>
+<tr><td>Suppliers</td><td><b>adversarial</b></td><td>lose over-orders</td></tr></table>
+<p class="small">Conflicts: accuracy vs interpretability &middot; cost cutting vs service &middot; speed vs compliance</p>
+</div></div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">4</div></div>
+
+<!-- 5 DATASET -->
+<div class="s"><div class="bar"></div>
+<div class="k">Dataset &amp; data quality</div><h1>Real Walmart data, with 4 quality issues found and fixed</h1>
+<div class="cols">
+<div class="c">
+<table><tr><th colspan="2">M5 dataset (Walmart, public)</th></tr>
+<tr><td>Raw</td><td>30,490 series &times; 1,941 days + calendar + 6.8M prices</td></tr>
+<tr><td>Subset (minimised)</td><td>20 top FOODS_3 items &times; 10 stores (CA, TX, WI)</td></tr>
+<tr><td>Rows</td><td>188,400 item-store-days, Oct 2013 &ndash; May 2016</td></tr>
+<tr><td>Target</td><td>daily unit sales (mean 19.4, median 13, IQR 20)</td></tr>
+<tr><td>Version</td><td>v1.0, SHA-256 hash logged to every MLflow run</td></tr></table>
+<table style="margin-top:8px"><tr><th>Issue (dimension)</th><th>Fix</th></tr>
+<tr><td>Hidden stock-outs: 5.9% rows, 109/200 series (completeness, <b>MNAR</b>)</td><td>flag, exclude from training, estimate demand</td></tr>
+<tr><td>Christmas closures: 600 rows, mean 0.05 (accuracy)</td><td>exclude; demand = 0</td></tr>
+<tr><td>49 odd price rows, $0.05 (accuracy)</td><td>relative-price feature</td></tr>
+<tr><td>2.15% IQR outliers (accuracy)</td><td>keep: genuine weekend/event peaks</td></tr></table>
+</div>
+<div class="c"><img src="../reports/figures/eda_stockout_example.png"><img src="../reports/figures/eda_snap.png" style="width:78%;margin-top:6px"><p class="small">SNAP days lift sales by 5.6% (CA), 8.2% (TX) and 17.9% (WI).</p></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">5</div></div>
+
+<!-- 6 FEATURES + SPLIT -->
+<div class="s"><div class="bar"></div>
+<div class="k">Features, split, leakage</div><h1>Only information that exists at prediction time</h1>
+<div class="cols">
+<div class="c">
+<p><b>Derived features (14):</b> lag 7/14/21/28 &middot; 7- and 28-day rolling mean &middot; 28-day std &middot; weekday &middot; month &middot; price &middot; relative price &middot; store &middot; item &middot; state</p>
+<p><b>Selection:</b> filter = mutual information, embedded = LightGBM gain. Rule: drop if bottom-3 in both &rarr; dropped <i>is_event</i>, <i>snap</i>. Then checked that SNAP days are not served worse.</p>
+<div class="flow" style="margin-top:12px"><div class="node" style="flex:3.2">TRAIN<br>21 Nov 2013 &ndash; 6 Dec 2015<br>130,417 rows</div><div class="node" style="flex:1;background:#7c8db0">VALIDATION<br>84 days<br>Optuna</div><div class="node a" style="flex:1">TEST<br>84 days<br>untouched</div></div>
+<div class="box"><b>Leakage defences:</b> every demand feature uses sales &ge; 7 days old &middot; split by <b>time</b>, never shuffled &middot; scaler fit on training data only, inside a Pipeline &middot; test set used <b>once</b>. Unit tests check all three.</div>
+</div>
+<div class="c"><img src="../reports/figures/feature_selection.png"><img src="../reports/figures/eda_correlation.png" style="width:62%;margin:6px auto 0"></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">6</div></div>
+
+<!-- 7 MODEL SELECTION + BASELINE -->
+<div class="s"><div class="bar"></div>
+<div class="k">Model selection &amp; baseline</div><h1>Two candidate models vs a baseline to beat</h1>
+<table><tr><th>Model</th><th>Why it suits the project</th><th>Interpretability</th><th>Accuracy (val WAPE)</th><th>Compute</th></tr>
+<tr><td>Seasonal naive <b>(baseline)</b></td><td>"same day last week": what a manager does by hand</td><td>perfect</td><td>38.7%</td><td>none</td></tr>
+<tr><td>Ridge regression</td><td>linear, every weight readable by a manager</td><td>high</td><td>33.1%</td><td>seconds</td></tr>
+<tr><td>LightGBM (Tweedie)</td><td>non-linear, handles count data with many zeros, categorical stores/items</td><td>medium (SHAP)</td><td>30.6%</td><td>~10 s per fit</td></tr>
+<tr class="hl"><td>LightGBM + Optuna</td><td>selected</td><td>medium (SHAP)</td><td>30.4%</td><td>+155 s search</td></tr></table>
+<div class="cols">
+<div class="c"><div class="box"><b>Why Tweedie?</b> Sales are counts: never negative, often small, many zeros. Tweedie loss is built for that shape. Plain squared error isn't.</div>
+<p><b>Baseline implementation:</b> lag-7 sales, falling back to the 28-day mean. Validation MAE 7.86 units/day.</p>
+<p><b>Trade-off (Unit 3.1):</b> Ridge is easier to explain, LightGBM is 8% more accurate. We keep LightGBM and fix the explainability gap with SHAP reasons in the API.</p></div>
+<div class="c" style="flex:1.5"><img src="../reports/figures/mlflow_runs.png"><p class="small">All 30 runs are tracked in MLflow (run_mlflow_ui.bat opens the dashboard), each tagged with data version v1.0.</p></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">7</div></div>
+
+<!-- 8 OPTUNA -->
+<div class="s"><div class="bar"></div>
+<div class="k">Hyperparameters &amp; Optuna</div><h1>25 Bayesian trials: a small but real gain</h1>
+<div class="cols">
+<div class="c">
+<p><b>Parameters</b> = learnt in training (tree splits, leaf values). <b>Hyperparameters</b> = set before training:</p>
+<table><tr><th>Hyperparameter</th><th>Purpose</th><th>Range</th><th>Best</th></tr>
+<tr><td>learning_rate</td><td>step size per tree</td><td>0.01&ndash;0.2</td><td>0.0101</td></tr>
+<tr><td>num_leaves</td><td>tree complexity</td><td>15&ndash;255</td><td>158</td></tr>
+<tr><td>min_child_samples</td><td>min rows per leaf (overfitting guard)</td><td>10&ndash;300</td><td>48</td></tr>
+<tr><td>feature_fraction</td><td>% features per tree</td><td>0.5&ndash;1.0</td><td>0.75</td></tr>
+<tr><td>lambda_l2</td><td>weight penalty</td><td>0.001&ndash;30</td><td>0.17</td></tr>
+<tr><td>tweedie_variance_power</td><td>shape of count noise</td><td>1.05&ndash;1.6</td><td>1.22</td></tr></table>
+<p style="margin-top:6px"><b>Objective:</b> validation MAE &middot; <b>sampler:</b> TPE (Bayesian) &middot; 648 trees (early stopping)</p>
+</div>
+<div class="c"><img src="../reports/figures/optuna_history.png">
+<div class="box"><b>Honest result:</b> MAE 6.218 &rarr; 6.175 (&minus;0.7%) for 155 s of extra compute. Worth it here because it's cheap. On a 30,000-series catalogue the same search would need a budget decision.</div></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">8</div></div>
+
+<!-- 9 EVALUATION -->
+<div class="s"><div class="bar"></div>
+<div class="k">Evaluation on the untouched test window</div><h1>21% less error than the baseline, and calibrated</h1>
+<div class="cols">
+<div class="c">
+<table><tr><th>Test: 29 Feb &ndash; 22 May 2016</th><th>MAE</th><th>RMSE</th><th>R&sup2;</th><th>WAPE</th></tr>
+<tr><td>Seasonal naive</td><td>7.75</td><td>11.86</td><td>0.630</td><td>36.3%</td></tr>
+<tr><td>Ridge</td><td>6.39</td><td>9.68</td><td>0.754</td><td>29.9%</td></tr>
+<tr class="hl"><td>LightGBM tuned</td><td>6.08</td><td>9.30</td><td>0.772</td><td>28.5%</td></tr></table>
+<p style="margin-top:8px"><b>Primary metric</b> <span class="fm">WAPE = &Sigma;|y &minus; &#375;| / &Sigma;y</span>: total error as a share of total sales. 28.5% means that for every 100 units sold, the forecast was off by 28.5 units in total.</p>
+<p><b>Why not MAPE?</b> 10.5% of days have zero sales, and MAPE divides by each day's sales, which breaks on zeros.</p>
+<p><b>Calibration</b> (regression version): the 10th&ndash;90th percentile range should hold 80% of real sales. It held <b>79.0%</b> (CA 78.8, TX 78.9, WI 79.4).</p>
+<p class="small">Error analysis: event days are harder (MAE 6.83 vs 6.01). The worst item, FOODS_3_234, is the one with the $0.05 price weeks.</p>
+</div>
+<div class="c"><img src="../reports/figures/model_comparison.png"><img src="../reports/figures/forecast_example.png" style="margin-top:6px"></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">9</div></div>
+
+<!-- 10 RL SETUP -->
+<div class="s"><div class="bar"></div>
+<div class="k">Reinforcement learning</div><h1>The store as an environment, ordering as actions</h1>
+<div class="cols">
+<div class="c">
+<table><tr><th>RL term</th><th>In this project</th></tr>
+<tr><td>Environment</td><td>simulator replaying <b>real</b> daily demand; deliveries arrive after 2 days</td></tr>
+<tr><td>State</td><td>stock position &divide; 3-day forecast, in 9 buckets</td></tr>
+<tr><td>Action</td><td>order 0, 1, 2, 3, 4 or 6 days of forecast demand</td></tr>
+<tr><td>Reward</td><td>&minus;(holding 1%/day + lost sale 30% + $2 per order)</td></tr>
+<tr><td>Algorithm</td><td>tabular Q-learning, &gamma; = 0.95, &epsilon;-greedy 0.4 &rarr; 0.02</td></tr></table>
+<p style="margin-top:8px"><span class="fm">Q(s,a) &larr; Q(s,a) + &alpha;[r + &gamma;&middot;max Q(s&prime;,a&prime;) &minus; Q(s,a)]</span></p>
+<p class="small">Trained on the validation window using forecasts from a model that never saw it. Judged on the test window, so there's no leakage.</p>
+</div>
+<div class="c"><img src="../reports/figures/rl_learning_curve.png">
+<div class="box"><b>What it learnt by itself:</b> if stock covers less than the next 3 days, order 4&ndash;6 days' worth. Otherwise order nothing. That's a reorder-point rule, discovered from rewards alone.</div></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">10</div></div>
+
+<!-- 11 POLICY RESULTS -->
+<div class="s"><div class="bar"></div>
+<div class="k">Results: 200 series &times; 84 real days</div><h1>The forecast is where the value is</h1>
+<img src="../reports/figures/policy_comparison.png" style="width:92%;margin:0 auto">
+<div class="cols">
+<div class="c"><table><tr><th>Policy</th><th>Total cost</th><th>Fill rate</th><th>Stock-out days</th></tr>
+<tr><td>Classic (s,S) + EOQ</td><td>$33,685</td><td>98.2%</td><td>2.6%</td></tr>
+<tr class="hl"><td>Forecast-driven (s,S)</td><td>$29,992 (&minus;11.0%)</td><td>99.3%</td><td>1.2%</td></tr>
+<tr><td>Q-learning agent</td><td>$32,293 (&minus;4.1%)</td><td>96.4%</td><td>6.5%</td></tr></table></div>
+<div class="c"><div class="box">The forecast-driven rule wins on <b>both</b> cost and service. Q-learning beat the classic rule on cost, but by allowing more empty shelves. Its 9-state view can't see weekday or SNAP patterns. <b>Next step:</b> a richer state with a deep Q-network.</div></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">11</div></div>
+
+<!-- 12 FAIRNESS + SHAP -->
+<div class="s"><div class="bar"></div>
+<div class="k">Responsible AI</div><h1>Fair across states and SNAP days, and explainable</h1>
+<div class="cols">
+<div class="c"><img src="../reports/figures/fairness_fill_rate.png">
+<p class="small">Fairlearn MetricFrame on test. Forecast WAPE by state: CA 29.4%, TX 26.6%, WI 29.8% (gap 3.2 pp vs 4.9 pp for the baseline). SNAP days 27.6% vs 29.0%. Equalised odds is for yes/no decisions, so here we use its spirit: <b>equal error and equal service across groups</b>.</p>
+<p><span class="tag">Ethical req. 1 met: 0.40 pp</span> <span class="tag">Ethical req. 2 met: +0.23 pp</span></p></div>
+<div class="c"><img src="../reports/figures/shap_summary.png" style="width:92%">
+<p class="small">SHAP: the 28-day and 7-day averages and last week's same-day sales drive the forecast. Weekends push demand up. The API shows the top 4 drivers for every recommendation.</p>
+<p class="small"><b>EU AI Act:</b> minimal risk (not a high-risk use like credit or hiring). Model card published anyway. DiCE counterfactuals: not implemented.</p></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">12</div></div>
+
+<!-- 13 DEPLOYMENT + MONITORING -->
+<div class="s"><div class="bar"></div>
+<div class="k">Deployment, monitoring, MLOps</div><h1>From notebook to a monitored service</h1>
+<div class="flow"><div class="node">Nightly data</div><div class="arr">&rarr;</div><div class="node">Feature pipeline<br>(lag &ge; 7)</div><div class="arr">&rarr;</div><div class="node">Batch scoring<br>LightGBM + P10/P90</div><div class="arr">&rarr;</div><div class="node a">FastAPI<br>/recommend-order</div><div class="arr">&rarr;</div><div class="node">Store manager<br>(can override)</div></div>
+<div class="cols">
+<div class="c">
+<p><b>API:</b> <span class="fm">/forecast</span>, <span class="fm">/recommend-order</span>, <span class="fm">/results</span>, <span class="fm">/health</span>. Pydantic rejects bad input (e.g. negative stock &rarr; 422). Every answer comes with a reason + SHAP drivers. Web UI: order advice + results dashboard. <span class="tag">tested</span></p><p><b>Batch scoring:</b> a nightly job (batch_score.py) writes forecasts, ranges and SHAP values. The API serves them, so the server needs no ML library.</p>
+<p><b>Docker:</b> Dockerfile written. <span class="tag no">not built yet</span></p>
+<p><b>CI/CD (GitHub Actions):</b> unit tests &rarr; train on 50 series &rarr; <b>quality gate</b>: fail unless WAPE &le; 0.9 &times; baseline. Local run: 30.6% vs gate 35.1% &rarr; PASS. <span class="tag">gate run locally</span></p>
+<p class="small">Pattern: batch (one nightly run) in production, real-time API for on-demand checks.</p>
+</div>
+<div class="c"><img src="../reports/figures/drift_psi.png">
+<p class="small"><span class="fm">PSI = &Sigma;(a% &minus; e%)&middot;ln(a%/e%)</span>. Normal spring: all &lt; 0.13 (stable). Holiday season: no retrain needed. <b>Price shock +25%: PSI 3.28 &rarr; retrain triggered.</b> Rule: retrain if PSI &gt; 0.25 on a top feature or 7-day MAE &gt; 1.2 &times; 6.08. Evidently AI HTML report included.</p></div>
+</div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">13</div></div>
+
+<!-- 14 CHALLENGES -->
+<div class="s"><div class="bar"></div>
+<div class="k">Challenges &amp; limitations</div><h1>What went wrong, and what I did about it</h1>
+<div class="cols">
+<div class="c">
+<table><tr><th>Challenge</th><th>Corrective action</th></tr>
+<tr><td>Zero sales hid real demand (stock-outs)</td><td>MNAR flag; excluded from training; demand estimated in the simulator</td></tr>
+<tr><td>First forecast policy ordered every day (order cost ignored)</td><td>Added EOQ batch size to both rules, so the comparison is fair</td></tr>
+<tr><td>Q-learning lost on service</td><td>Reported honestly; next step is a richer state (weekday, SNAP) with a DQN</td></tr>
+<tr><td>Optuna gain small (0.7%)</td><td>Reported with its compute cost</td></tr>
+<tr><td>Kaggle blocked on my network</td><td>Same M5 data from a public GitHub mirror; hash logged</td></tr></table>
+</div>
+<div class="c">
+<p><b>Limitations</b></p>
+<ul><li>One retailer, 3 US states, best-selling items only. Indian kirana / DMart transfer is untested</li>
+<li>Costs are stated assumptions (1% holding/day, 30% lost margin, $2 per order)</li>
+<li>Demand on stock-out days is estimated, not observed</li>
+<li>No under- or over-fitting crisis: validation 30.4% vs test 28.5% WAPE are close</li></ul>
+<p><b>Not completed:</b> Docker build and run &middot; DiCE counterfactuals &middot; GitHub Actions run on GitHub &middot; DVC (data versioned by hash + MLflow instead)</p>
+</div></div>
+<div class="ft">Project 20 &middot; Krishnav Shende</div><div class="pn">14</div></div>
+
+<!-- 15 CONCLUSION -->
+<div class="s"><div class="bar"></div>
+<div class="k">Conclusion &amp; next steps</div><h1>All success criteria met</h1>
+<div class="cols" style="margin-top:14px">
+<div class="kpi"><div class="big">&minus;21%</div><div class="lbl">forecast error vs baseline<br>(WAPE 28.5% vs 36.3%)</div></div>
+<div class="kpi"><div class="big">&minus;11%</div><div class="lbl">inventory cost vs classic rule,<br>fill rate 99.3%</div></div>
+<div class="kpi"><div class="big">0.40 pp</div><div class="lbl">largest fill-rate gap<br>between states</div></div>
+<div class="kpi"><div class="big">79%</div><div class="lbl">of real sales inside<br>the 80% forecast range</div></div>
+</div>
+<div class="cols">
+<div class="c"><p><b>Best model:</b> Optuna-tuned LightGBM (Tweedie) feeding a forecast-driven (s,S) rule with EOQ batches. It wins on cost, service and fairness, and every decision is explainable.</p>
+<p><b>Key learning:</b> in an AI project the life cycle, not the algorithm, decides success. The biggest gains came from data preparation (hidden stock-outs) and honest evaluation, not from tuning.</p></div>
+<div class="c"><p><b>Next steps</b></p><ul><li>DQN agent with weekday + SNAP in the state</li><li>Build and run the Docker image; run CI on GitHub</li><li>Pilot on one store with the manager override on</li><li>Re-test the method on Indian retail data</li></ul></div>
+</div>
+<div style="text-align:center;margin-top:18px;font-size:22pt;color:#14284b;font-weight:bold;">Thank you &middot; Questions?</div>
+<div class="ft">Code, data versions, MLflow runs, studios 1&ndash;13: Desktop\PLM_Project20 (README.md)</div><div class="pn">15</div></div>
+
+</body></html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Presentation script - Project 20</title>
+<style>
+@page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.8pt; line-height: 1.5; color: #1d2433; }
+h1 { color: #14284b; font-size: 21pt; margin: 0; }
+h2 { background: #14284b; color: #fff; padding: 5px 10px; font-size: 12.5pt; margin: 16px 0 6px; page-break-after: avoid; }
+.t { float: right; background: #e0a526; color: #14284b; font-weight: bold; padding: 0 8px; border-radius: 3px; font-size: 10pt; }
+.say { border-left: 4px solid #e0a526; padding: 4px 12px; background: #fffaf0; margin: 4px 0; }
+.ask { font-size: 9.8pt; color: #33415c; background: #f2f5fa; padding: 4px 10px; margin: 4px 0 2px; }
+.box { border: 2px solid #3c8d5a; background: #f1fbf4; padding: 8px 12px; margin: 10px 0; }
+.warn { border-color: #d46a6a; background: #fff3f3; }
+.blk { page-break-inside: avoid; }
+table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+td, th { border: 1px solid #c9d2e0; padding: 4px 7px; text-align: left; }
+th { background: #dfe7f3; }
+</style></head><body>
+<h1>Presentation script: Project 20</h1>
+<div>Mon 14 Dec, 9:15 am &middot; target <b>11 minutes</b> + questions &middot; open these before you start: the slides PDF, the demo (run_demo.bat &rarr; http://localhost:8000)</div>
+
+<div class="box"><b>How to use this:</b> don't memorise word for word. Read each amber box out loud twice tonight, then say it in your own words. The <b>bold words</b> are the ones that must come out of your mouth, because they're her course vocabulary. Grey boxes are the most likely follow-up question for that slide, with a one-line answer.</div>
+<div class="box warn"><b>Before slide 1 (10 seconds, then move on):</b> "Ma'am, I was on an approved internship in project management and analytics from August to November, so I missed the studio sessions. I've completed the full life cycle solo, and everything is in one repository." No more apology than that.</div>
+
+<div class="blk"><h2>Slide 1: Title <span class="t">0:20</span></h2>
+<div class="say">"My project is Project 20 from the catalogue: <b>Optimizing Retail Inventory Replenishment using Reinforcement Learning</b>. I used real Walmart sales data to forecast demand, and then compared three ways of deciding how much to order, including a <b>reinforcement learning</b> agent."</div></div>
+
+<div class="blk"><h2>Slide 2: Overview <span class="t">0:50</span></h2>
+<div class="say">"Every store asks the same question every day: how much do I reorder? Order <b>too little</b> and shelves go empty and you lose the sale. Order <b>too much</b> and cash sits on the shelf and food spoils. It's a <b>forecasting</b> problem plus a <b>sequential decision</b> problem, because today's order changes tomorrow's stock. Before building anything, I wrote <b>measurable success criteria</b>: beat the naive forecast by 10%, cost less than the classic rule, at least 95% fill rate, and two <b>ethical requirements</b>. All six were met. I'll show the evidence."</div>
+<div class="ask">Q: Why is this an AI project and not normal software? &rarr; Requirements come out of the data, the model isn't deterministic, and you only know it works on unseen data, so it needs monitoring after deployment.</div></div>
+
+<div class="blk"><h2>Slide 3: Life cycle and framework <span class="t">0:50</span></h2>
+<div class="say">"I mapped the project onto <b>CRISP-DM</b>. The riskiest phase was <b>data preparation</b>. And the life cycle really did loop back: during modelling one item had over 100% error, so I went back to the data and found <b>$0.05 price weeks</b> and <b>hidden stock-outs</b>. I compared CRISP-DM with <b>TDSP</b> and the <b>Google ML life cycle</b>. CRISP-DM fits a solo project best. TDSP is built around team roles. I used Google's idea of <b>pipeline versus project</b> for deployment: the nightly pipeline is automated, but a human decides when to retrain and is accountable."</div>
+<div class="ask">Q: Most expensive loop-back? &rarr; Modelling back to data collection, because you may need new data, and that takes weeks.</div></div>
+
+<div class="blk"><h2>Slide 4: Feasibility and stakeholders <span class="t">0:50</span></h2>
+<div class="say">"Feasibility in four dimensions. <b>Technical</b>: n is at least 10 times d. I have 130,000 rows for 14 features. <b>Economic</b>: delta-V equals N times the improvement times value, about $16,000 a year for just these 200 series. <b>Operational</b>: a nightly batch with a manager override. <b>Ethical</b> is a <b>veto</b>: no personal data, but a lean policy could empty shelves on <b>SNAP days</b>, when low-income families shop. So my decision was <b>conditional GO</b>. For stakeholders, there are no individual <b>data subjects</b>, because sales are aggregated. The <b>adversarial stakeholder</b> is suppliers, who lose sales when stores stop over-ordering."</div>
+<div class="ask">Q: What is SNAP? &rarr; US government food assistance. Low-income families get money on fixed days and shop on those days.</div></div>
+
+<div class="blk"><h2>Slide 5: Dataset and quality <span class="t">0:50</span></h2>
+<div class="say">"The data is the M5 dataset from Walmart: 20 food items in 10 stores across three states, 188,000 rows from 2013 to 2016. I found four quality issues. The big one: <b>a zero sale isn't zero demand</b> when the shelf was empty. That's <b>MNAR</b>, missing not at random, and it was about 6% of rows. Stores also close on Christmas. One item had odd $0.05 prices. And about 2% of rows were outliers, which I kept because they're real weekend peaks. SNAP days lift sales by up to 18% in Wisconsin."</div>
+<div class="ask">Q: How did you detect stock-outs? &rarr; 7 or more zero days in a row for an item that normally sells at least 2 a day. Those rows are flagged and excluded from training.</div></div>
+
+<div class="blk"><h2>Slide 6: Features and leakage <span class="t">0:45</span></h2>
+<div class="say">"All features are <b>derived</b>: sales 7, 14, 21 and 28 days ago, rolling averages, weekday, price. For selection I used <b>mutual information</b> as a <b>filter</b> and LightGBM importance as an <b>embedded</b> method. The <b>leakage</b> defences: every feature uses data at least 7 days old, the split is <b>by time</b> and never shuffled, and the test set is used only once. <b>Unit tests</b> check this."</div>
+<div class="ask">Q: Why not a random split? &rarr; The model would learn from the future. In real life you only have the past.</div></div>
+
+<div class="blk"><h2>Slide 7: Model selection <span class="t">0:40</span></h2>
+<div class="say">"There's a <b>baseline</b>, which is same day last week, and two candidates: <b>Ridge</b>, which is easy to read, and <b>LightGBM</b>, which is more accurate. LightGBM won by about 8%. That's the <b>accuracy versus interpretability</b> trade-off. I fixed the interpretability gap with <b>SHAP</b> reasons. I used a <b>Tweedie</b> loss because sales are counts with many zeros. All 30 runs are tracked in <b>MLflow</b>."</div>
+<div class="ask">Q: What does MLflow store? &rarr; For every run: settings, scores, data version and the model, so any result can be reproduced and compared.</div></div>
+
+<div class="blk"><h2>Slide 8: Optuna <span class="t">0:40</span></h2>
+<div class="say">"<b>Parameters</b> are learnt during training. <b>Hyperparameters</b> are set before training, like the learning rate and number of leaves. <b>Optuna</b> ran 25 <b>Bayesian</b> trials and minimised validation MAE. To be honest, the gain was small, 0.7%, for 155 seconds of compute. That's worth it here, but on a full catalogue it would need a budget decision."</div>
+<div class="ask">Q: How is Optuna different from grid search? &rarr; Grid tries every combination. Optuna learns from past trials and searches near the good ones.</div></div>
+
+<div class="blk"><h2>Slide 9: Evaluation <span class="t">0:50</span></h2>
+<div class="say">"On the untouched test window, LightGBM has <b>28.5% WAPE</b> against 36.3% for the baseline, so 21% less error. WAPE is total error divided by total sales. I didn't use <b>MAPE</b>, because 10% of days have zero sales and MAPE divides by zero. For <b>calibration</b>, my 80% prediction range contained 79% of real sales, so the ranges can be trusted for safety stock."</div>
+<div class="ask">Q: Is it overfitting? &rarr; No. Validation WAPE was 30.4% and test was 28.5%, which are close.</div></div>
+
+<div class="blk"><h2>Slide 10: Reinforcement learning <span class="t">0:50</span></h2>
+<div class="say">"The <b>environment</b> is a simulator that replays real demand, with deliveries arriving after 2 days. The <b>state</b> is stock divided by the 3-day forecast. The <b>action</b> is how many days of demand to order. The <b>reward</b> is minus the cost: holding, lost sales and ordering. I used <b>Q-learning</b> with the Bellman update. The best part is what it learnt on its own: if stock is low, order 4 to 6 days' worth, otherwise nothing. Nobody told it that rule."</div>
+<div class="ask">Q: Explain the Q-learning update. &rarr; New Q = old Q + learning rate &times; (reward now + gamma &times; best future Q &minus; old Q). It's the Bellman equation, learnt from samples.</div></div>
+
+<div class="blk"><h2>Slide 11: Policy results <span class="t">0:50</span></h2>
+<div class="say">"Across 200 products and 84 real days: the <b>forecast-driven rule</b> was cheapest, 11% less than the classic rule, and served the most, a 99.3% <b>fill rate</b>. Q-learning was 4% cheaper than classic, but it allowed more empty shelves. So my honest finding is: <b>the value is in the forecast</b>. The RL agent's 9-state view can't see weekdays or SNAP days. The next step is a richer state with a deep Q-network."</div>
+<div class="ask">Q: Why didn't RL win? &rarr; It has only 9 states, so it's blind to weekday and SNAP patterns. Classic rules are strong baselines, and the course says to report unsuccessful experiments honestly.</div></div>
+
+<div class="blk"><h2>Slide 12: Responsible AI <span class="t">0:45</span></h2>
+<div class="say">"Fairness with <b>Fairlearn</b>: the gap between states is only 0.4 points, and SNAP days are served slightly better, not worse, so both <b>ethical requirements</b> are met. Equalised odds is defined for yes/no decisions, so I used its spirit: equal error and equal service across groups. I also computed the <b>demographic parity difference</b> on stock-out days. <b>SHAP</b> shows recent demand and weekday drive the forecast. Under the <b>EU AI Act</b> this is <b>minimal risk</b>, but I still wrote a <b>model card</b>."</div>
+<div class="ask">Q: Can all three fairness metrics hold at once? &rarr; No. When base rates differ, demographic parity, equalised odds and calibration can't all hold. The context decides, and here it's equal service.</div></div>
+
+<div class="blk"><h2>Slide 13: Deployment + LIVE DEMO <span class="t">1:45</span></h2>
+<div class="say">"It's deployed as a <b>FastAPI</b> service. Let me show you." <b>[Switch to the browser: store CA_3, item FOODS_3_090, date 2016-04-01, 20 units on the shelf &rarr; Get advice.]</b> "It recommends 643 units and explains why: forecast 431, safety buffer 74, reorder point 505. It lists the <b>SHAP</b> drivers and charts the forecast with its 80% range against what really sold." <b>[Click the Results dashboard tab.]</b> "This tab has all the results live: models, policies, fairness by state and SNAP day, and the drift monitor. Forecasts come from a nightly <b>batch scoring</b> job, which is the batch deployment pattern. <b>Pydantic</b> rejects bad input like negative stock. For <b>monitoring</b> I used <b>PSI</b> drift checks: normal and holiday periods are stable, and a price shock triggers <b>retraining</b>. <b>CI/CD</b> with GitHub Actions has a <b>quality gate</b>: the build fails if the model doesn't beat the baseline. The Dockerfile is written but not built yet. I'm stating that openly."</div>
+<div class="ask">Q: Data drift vs concept drift? &rarr; Data drift means the inputs change, like prices. Concept drift means the same inputs now lead to different demand. It's caught by rising error.</div></div>
+
+<div class="blk"><h2>Slide 14: Challenges <span class="t">0:40</span></h2>
+<div class="say">"Main challenges: <b>censored demand</b>, which I fixed with flags. My first forecast policy ordered every day, so I added the <b>EOQ</b> batch size to both rules to keep the comparison fair. Kaggle was blocked, so I used the same data from a public GitHub mirror and logged its hash. Not completed: the Docker build, DiCE, and running CI on GitHub."</div>
+<div class="ask">Q: What is EOQ? &rarr; Economic Order Quantity, the textbook batch size: the square root of (2 &times; order cost &times; demand &divide; holding cost). It balances ordering often against holding stock.</div></div>
+
+<div class="blk"><h2>Slide 15: Conclusion <span class="t">0:30</span></h2>
+<div class="say">"All six success criteria are met: 21% less error, 11% lower cost at a 99.3% fill rate, fair across states and SNAP days. My key learning is that in an AI project, <b>the life cycle decides success, not the model</b>. My biggest gains came from understanding the data and evaluating honestly, not from tuning. Thank you, I'm happy to take questions."</div></div>
+
+<h2>If something goes wrong</h2>
+<table>
+<tr><th>Problem</th><th>Do this</th></tr>
+<tr><td>Demo doesn't start</td><td>Say "the API is tested, here are the test results" and show slide 13. Don't debug in front of her.</td></tr>
+<tr><td>She asks for the code</td><td>Open Desktop\PLM_Project20 → README.md first, then src\, the one-folder-per-studio map in studios\README.md.</td></tr>
+<tr><td>She asks for MLflow</td><td>Double-click run_mlflow_ui.bat, open http://localhost:5000</td></tr>
+<tr><td>You blank on a question</td><td>"In my project&hellip;" + the number from the slide. Then say what you'd check. Never invent.</td></tr>
+<tr><td>She asks if you used AI</td><td>"Yes, for coding support. The decisions and results are mine and I can explain each one."</td></tr>
+</table>
+</body></html>
