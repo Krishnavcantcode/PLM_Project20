@@ -1,0 +1,74 @@
+{
+ "features": [
+  "lag_7",
+  "lag_14",
+  "lag_21",
+  "lag_28",
+  "rmean_7",
+  "rmean_28",
+  "rstd_28",
+  "wday",
+  "month",
+  "sell_price",
+  "price_rel",
+  "store_id",
+  "item_id",
+  "state_id"
+ ],
+ "pandas_categorical": [
+  [
+   "CA_1",
+   "CA_2",
+   "CA_3",
+   "CA_4",
+   "TX_1",
+   "TX_2",
+   "TX_3",
+   "WI_1",
+   "WI_2",
+   "WI_3"
+  ],
+  [
+   "FOODS_3_080",
+   "FOODS_3_090",
+   "FOODS_3_120",
+   "FOODS_3_202",
+   "FOODS_3_226",
+   "FOODS_3_234",
+   "FOODS_3_252",
+   "FOODS_3_282",
+   "FOODS_3_288",
+   "FOODS_3_377",
+   "FOODS_3_499",
+   "FOODS_3_555",
+   "FOODS_3_586",
+   "FOODS_3_587",
+   "FOODS_3_681",
+   "FOODS_3_694",
+   "FOODS_3_714",
+   "FOODS_3_723",
+   "FOODS_3_804",
+   "FOODS_3_811"
+  ],
+  [
+   "CA",
+   "TX",
+   "WI"
+  ]
+ ],
+ "cat_features": [
+  "store_id",
+  "item_id",
+  "state_id"
+ ],
+ "best_params": {
+  "learning_rate": 0.010143461946764925,
+  "num_leaves": 158,
+  "min_child_samples": 48,
+  "feature_fraction": 0.7500401159702876,
+  "lambda_l2": 0.17207766643210148,
+  "tweedie_variance_power": 1.2239568949932462
+ },
+ "rounds": 648,
+ "residual_sd_val": 10.139663060678405
+}
