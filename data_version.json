@@ -1,0 +1,29 @@
+{
+  "version": "v1.0",
+  "file": "data/processed/m5_subset.csv",
+  "sha256_16": "2161f6e36c74b0bd",
+  "rows": 188400,
+  "series": 200,
+  "items": 20,
+  "stores": [
+    "CA_1",
+    "CA_2",
+    "CA_3",
+    "CA_4",
+    "TX_1",
+    "TX_2",
+    "TX_3",
+    "WI_1",
+    "WI_2",
+    "WI_3"
+  ],
+  "first_date": "2013-10-24",
+  "last_date": "2016-05-22",
+  "selection": "FOODS_3, top 20 items by last-365-day sales, sold in all 10 stores, days d_1000-d_1941",
+  "raw_shapes": {
+    "sales_rows": 30490,
+    "sales_day_columns": 1941,
+    "calendar_rows": 1969,
+    "price_rows": 6841121
+  }
+}

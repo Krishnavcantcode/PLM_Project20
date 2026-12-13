@@ -1,0 +1,18 @@
+# CI/CD for ML (Studio 12): every push runs unit tests, trains on a data subset,
+# and FAILS the workflow if the model does not beat the baseline (quality gate).
+name: ml-ci
+on: [push, pull_request]
+jobs:
+  test-train-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Unit tests (features, no leakage, API validation)
+        run: pytest -q tests
+      - name: Train on a subset + quality gate (model WAPE <= 0.9 x baseline)
+        run: python src/quality_gate.py

@@ -1,0 +1,113 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Project 20 - Retail Inventory Replenishment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--navy:#14284b;--amber:#e0a526;--grey:#b8c4d8;--ink:#1d2433;--line:#d6dde8;--bg:#f5f7fb;--green:#2f7d4f;--red:#c0392b}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:18px 32px}
+header h1{margin:0;font-size:24px}
+header .sub{color:#cfd8e8;font-size:14px;margin-top:4px}
+nav{display:flex;gap:6px;padding:0 32px;background:var(--navy)}
+nav button{background:transparent;color:#cfd8e8;border:0;padding:10px 18px;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-bottom-color:var(--amber);font-weight:600}
+main{max-width:1180px;margin:22px auto;padding:0 24px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:16px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row>.card{flex:1;min-width:260px}
+label{display:inline-block;margin:6px 14px 6px 0;font-size:14px;color:#33415c}
+select,input{padding:6px 8px;font-size:14px;border:1px solid var(--line);border-radius:6px;margin-left:4px}
+button.go{background:var(--navy);color:#fff;border:0;padding:9px 22px;font-size:15px;border-radius:6px;cursor:pointer}
+button.go:hover{background:#1f3a6b}
+.big{font-size:44px;font-weight:700;color:var(--navy);line-height:1}
+.muted{color:#5b6782;font-size:13px}
+.amber{border-left:6px solid var(--amber)}
+.kpi{text-align:left}.kpi .v{font-size:30px;font-weight:700;color:var(--navy)}.kpi .l{font-size:13px;color:#5b6782}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{background:#eef2f8;color:var(--navy)}
+tr.best td{background:#fff4d6;font-weight:600}
+.drv li{margin:4px 0}.up{color:var(--green);font-weight:600}.dn{color:var(--red);font-weight:600}
+.err{color:var(--red);font-weight:600}
+.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
+.ok{background:#e3f3e9;color:var(--green)}.warn{background:#fde8e8;color:var(--red)}
+h3{margin:2px 0 10px;color:var(--navy);font-size:16px}
+svg text{font-family:"Segoe UI",Arial,sans-serif}
+</style></head><body>
+<header><h1>Retail Inventory Replenishment</h1>
+<div class="sub">Project 20 &middot; Krishnav Shende (2410807) &middot; real Walmart M5 data &middot; 20 food items &times; 10 stores in CA, TX, WI</div></header>
+<nav><button id="t1" class="on" onclick="tab(1)">Order advice</button><button id="t2" onclick="tab(2)">Results dashboard</button></nav>
+<main>
+<section id="p1">
+<div class="card"><label>Store<select id="store"></select></label><label>Item<select id="item"></select></label>
+<label>Date<input type="date" id="asof"></label><label>Units on shelf<input type="number" id="onhand" value="20" min="0" style="width:90px"></label>
+<label>Units already ordered<input type="number" id="onorder" value="0" min="0" style="width:90px"></label>
+<button class="go" onclick="go()">Get advice</button> <span id="msg" class="err"></span></div>
+<div id="out"></div>
+</section>
+<section id="p2" style="display:none"><div id="dash"><div class="card">Loading results&hellip;</div></div></section>
+</main>
+<script>
+const NAVY='#14284b',AMBER='#e0a526',GREY='#b8c4d8';
+function tab(n){p1.style.display=n==1?'':'none';p2.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':'';if(n==2&&!window.dashDone)dash_()}
+async function init(){const d=await (await fetch('/items')).json();
+for(const s of d.stores)store.add(new Option(s,s));for(const i of d.items)item.add(new Option(i,i));
+store.value='CA_3';item.value='FOODS_3_090';asof.min=d.replay_dates[0];asof.max=d.replay_dates[1];asof.value='2016-04-01'}
+function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+
+function lineChart(hist,days){
+ const W=1080,H=300,L=50,R=20,T=20,B=40;const all=[...hist.map(h=>({d:h.date,a:h.actual_sales})),...days.map(x=>({d:x.date,a:x.actual_sales,f:x.forecast,lo:x.low_10pct,hi:x.high_90pct}))];
+ const n=all.length,mx=Math.max(...all.map(p=>Math.max(p.a,p.hi||0)))*1.1||1;
+ const x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(H-T-B)*(1-v/mx);const k0=hist.length;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
+ for(let g=0;g<=4;g++){const v=mx*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f8"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#5b6782">${Math.round(v)}</text>`}
+ const band=all.slice(k0);let up=band.map((p,i)=>`${x(k0+i)},${y(p.hi)}`).join(' '),dn=band.map((p,i)=>`${x(k0+i)},${y(p.lo)}`).reverse().join(' ');
+ s+=`<rect x="${x(k0)-4}" y="${T}" width="${W-R-x(k0)+4}" height="${H-T-B}" fill="#fff8e6"/>`;
+ s+=`<polygon points="${up} ${dn}" fill="${AMBER}" opacity="0.35"/>`;
+ s+=`<polyline points="${all.map((p,i)=>x(i)+','+y(p.a)).join(' ')}" fill="none" stroke="#333" stroke-width="1.8"/>`;
+ s+=`<polyline points="${band.map((p,i)=>x(k0+i)+','+y(p.f)).join(' ')}" fill="none" stroke="${NAVY}" stroke-width="3"/>`;
+ band.forEach((p,i)=>s+=`<circle cx="${x(k0+i)}" cy="${y(p.f)}" r="4" fill="${NAVY}"/>`);
+ all.forEach((p,i)=>{if(i%3==0||i>=k0)s+=`<text x="${x(i)}" y="${H-B+16}" font-size="10" text-anchor="middle" fill="#5b6782">${p.d.slice(5)}</text>`});
+ s+=`<text x="${x(k0)+6}" y="${T+14}" font-size="12" fill="${NAVY}" font-weight="600">forecast window</text>`;
+ s+=`<g font-size="12"><rect x="${L+10}" y="${T+2}" width="12" height="3" fill="#333"/><text x="${L+28}" y="${T+7}">actual sales</text>
+ <rect x="${L+120}" y="${T+2}" width="12" height="3" fill="${NAVY}"/><text x="${L+138}" y="${T+7}">forecast</text>
+ <rect x="${L+210}" y="${T}" width="12" height="8" fill="${AMBER}" opacity="0.5"/><text x="${L+228}" y="${T+7}">80% range</text></g></svg>`;return s}
+
+async function go(){msg.textContent='';const body={store_id:store.value,item_id:item.value,on_hand:+onhand.value,on_order:+onorder.value,as_of_date:asof.value};
+ const r=await fetch('/recommend-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
+ if(!r.ok){msg.textContent=(d.detail&&d.detail[0]&&d.detail[0].msg)||JSON.stringify(d.detail);out.innerHTML='';return}
+ const f=await (await fetch(`/forecast?store_id=${store.value}&item_id=${item.value}&as_of_date=${asof.value}`)).json();
+ const drv=d.top_forecast_drivers_shap.map(x=>`<li><b>${esc(x.feature)}</b> = ${esc(x.value)} &rarr; <span class="${x.effect_on_log_demand>0?'up':'dn'}">${x.effect_on_log_demand>0?'pushes demand UP':'pushes demand DOWN'}</span> <span class="muted">(${x.effect_on_log_demand})</span></li>`).join('');
+ const rows=f.days.map(x=>`<tr><td>${x.date}</td><td>${x.forecast}</td><td>${x.low_10pct} &ndash; ${x.high_90pct}</td><td>${x.actual_sales}</td><td>${x.actual_sales>=x.low_10pct&&x.actual_sales<=x.high_90pct?'<span class="pill ok">inside</span>':'<span class="pill warn">outside</span>'}</td></tr>`).join('');
+ out.innerHTML=`<div class="row"><div class="card amber" style="flex:1.2"><div class="muted">Recommended order today (${d.as_of_date})</div><div class="big">${d.recommended_order_units} units</div>
+ <p>${esc(d.reason)}</p><div class="muted">Policy: ${esc(d.policy)} &middot; Q-learning agent would order ${d.q_learning_agent_would_order} units</div></div>
+ <div class="card"><h3>The numbers behind it</h3><table><tr><td>Forecast, next 3 days</td><td>${d.forecast_next_3_days}</td></tr><tr><td>Safety stock</td><td>${d.safety_stock}</td></tr>
+ <tr><td>Reorder point</td><td>${d.reorder_point}</td></tr><tr><td>EOQ batch</td><td>${d.eoq_batch}</td></tr><tr><td>Stock position</td><td>${d.stock_position}</td></tr></table></div></div>
+ <div class="card"><h3>Forecast vs what really sold</h3>${lineChart(f.history,f.days)}</div>
+ <div class="row"><div class="card"><h3>Why the forecast is what it is (SHAP)</h3><ul class="drv">${drv}</ul><div class="muted">Values on the model's log scale; positive = more demand expected.</div></div>
+ <div class="card"><h3>Day by day</h3><table><tr><th>date</th><th>forecast</th><th>80% range</th><th>actual</th><th></th></tr>${rows}</table></div></div>`}
+
+function bars(items,opts){const W=opts.w||520,H=opts.h||230,L=40,B=50,T=16;const mx=Math.max(...items.map(i=>i.v))*1.15;const bw=(W-L-10)/items.length*0.6;
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;items.forEach((it,i)=>{const x=L+(i+0.2)*(W-L-10)/items.length,h=(H-T-B)*it.v/mx;
+ s+=`<rect x="${x}" y="${H-B-h}" width="${bw}" height="${h}" rx="3" fill="${it.c||NAVY}"/><text x="${x+bw/2}" y="${H-B-h-6}" font-size="12" text-anchor="middle" font-weight="600">${it.t}</text>
+ <text x="${x+bw/2}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#33415c">${it.l}</text>`+(it.l2?`<text x="${x+bw/2}" y="${H-B+30}" font-size="11" text-anchor="middle" fill="#33415c">${it.l2}</text>`:'')});return s+'</svg>'}
+
+async function dash_(){const r=await (await fetch('/results')).json();window.dashDone=1;
+ const ft=r.forecast_test,P=Object.fromEntries(Object.entries(r.policies).map(([k,v])=>[k=='Forecast + safety stock'?'Forecast-driven (s,S)':k,v])),names=Object.keys(P),cols=[GREY,NAVY,AMBER];
+ const lg=ft['LightGBM (Optuna-tuned)'],nv=ft['Seasonal naive (baseline)'];const fd=P['Forecast-driven (s,S)'];
+ let h=`<div class="row"><div class="card kpi"><div class="v">${(lg.WAPE*100).toFixed(1)}%</div><div class="l">forecast error (WAPE) vs ${(nv.WAPE*100).toFixed(1)}% baseline</div></div>
+ <div class="card kpi"><div class="v">${fd.cost_vs_classic_pct}%</div><div class="l">inventory cost vs classic reorder rule</div></div>
+ <div class="card kpi"><div class="v">${(fd.fill_rate*100).toFixed(1)}%</div><div class="l">of demand served (fill rate)</div></div>
+ <div class="card kpi"><div class="v">${(r.calibration.coverage_test*100).toFixed(1)}%</div><div class="l">of real sales inside the 80% range</div></div></div>`;
+ h+=`<div class="row"><div class="card"><h3>Forecast models on the untouched test window (WAPE, lower = better)</h3>${bars(Object.entries(ft).map(([k,v],i)=>({v:v.WAPE*100,t:(v.WAPE*100).toFixed(1)+'%',l:k.split(' (')[0],l2:k.includes('(')?'('+k.split(' (')[1]:'',c:[GREY,'#7c8db0',NAVY][i]})),{})}</div>
+ <div class="card"><h3>Total inventory cost, 200 series &times; 84 days ($)</h3>${bars(names.map((n,i)=>({v:P[n].total_cost,t:'$'+Math.round(P[n].total_cost).toLocaleString(),l:n.split(' ')[0]+' '+(n.split(' ')[1]||''),l2:n.split(' ').slice(2).join(' '),c:cols[i]})),{})}</div></div>`;
+ h+=`<div class="card"><h3>Ordering policies compared</h3><table><tr><th>Policy</th><th>Total cost</th><th>vs classic</th><th>Fill rate</th><th>Stock-out days</th><th>Avg units on shelf</th><th>State gap (pp)</th><th>SNAP gap (pp)</th></tr>`+
+ names.map(n=>{const p=P[n];return `<tr class="${n.startsWith('Forecast')?'best':''}"><td>${n}</td><td>$${Math.round(p.total_cost).toLocaleString()}</td><td>${p.cost_vs_classic_pct}%</td><td>${(p.fill_rate*100).toFixed(1)}%</td><td>${(p.stockout_day_share*100).toFixed(1)}%</td><td>${p.avg_units_on_shelf}</td><td>${p.ethical_req_1_state_gap_pp} <span class="pill ${p.ethical_req_1_met?'ok':'warn'}">${p.ethical_req_1_met?'met':'not met'}</span></td><td>${p.ethical_req_2_snap_gap_pp} <span class="pill ${p.ethical_req_2_met?'ok':'warn'}">${p.ethical_req_2_met?'met':'not met'}</span></td></tr>`}).join('')+`</table>
+ <div class="muted" style="margin-top:6px">Ethical requirement 1: fill-rate gap between states &le; 2 pp. Ethical requirement 2: SNAP-day fill rate &ge; non-SNAP &minus; 1 pp.</div></div>`;
+ const fr=k=>names.map((n,i)=>({v:(k=='snap'?P[n].fill_rate_snap_day:k=='non'?P[n].fill_rate_non_snap_day:P[n].fill_rate_by_state[k])*100-90,t:((k=='snap'?P[n].fill_rate_snap_day:k=='non'?P[n].fill_rate_non_snap_day:P[n].fill_rate_by_state[k])*100).toFixed(1),l:'',c:cols[i]}));
+ h+=`<div class="row">`+['CA','TX','WI','snap','non'].map(k=>`<div class="card" style="min-width:180px"><h3>${k=='snap'?'SNAP days':k=='non'?'Non-SNAP days':k}</h3>${bars(fr(k),{w:240,h:170})}</div>`).join('')+`</div><div class="muted" style="margin:-8px 0 14px 4px">Fill rate % by group (bars start at 90%); grey = classic, navy = forecast-driven, amber = Q-learning.</div>`;
+ const D=r.drift_psi;h+=`<div class="card"><h3>Drift monitor: PSI vs training data (&gt; 0.25 = drift &rarr; retrain)</h3><table><tr><th>Scenario</th>${Object.keys(Object.values(D)[0]).map(f=>`<th>${f}</th>`).join('')}<th>Retrain?</th></tr>`+
+ Object.entries(D).map(([w,v])=>`<tr><td>${w}</td>${Object.values(v).map(x=>`<td style="${x>0.25?'color:#c0392b;font-weight:700':x>0.1?'color:#b7791f':''}">${x}</td>`).join('')}<td>${r.retrain[w]?'<span class="pill warn">YES</span>':'<span class="pill ok">no</span>'}</td></tr>`).join('')+`</table></div>`;
+ dash.innerHTML=h}
+init().then(()=>{if(location.search.includes("auto"))go();if(location.search.includes("dash"))tab(2)});
+</script></body></html>
