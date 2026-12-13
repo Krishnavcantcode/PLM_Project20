@@ -61,10 +61,12 @@ data/        raw (not committed, too large) | processed (model-ready subset + da
 src/         data_prep, eda, features, train_forecast, inventory_sim, drift, quality_gate
 app/         FastAPI service + web UI (page.html)
 tests/       unit tests (feature shape/dtype, leakage, API validation)
-models/      forecaster.joblib (LightGBM + P10/P90 models), q_table.npy
+models/      LightGBM text models (model.txt, q10.txt, q90.txt), q_table.npy
 reports/     results JSON, figures, Evidently HTML drift report
 docs/        project statement, requirements, feasibility, stakeholders, ethics audit, model card, data card
 studios/     index mapping Studios 1-13 to evidence
+report/      final report (PDF + Word)
+slides/      final presentation (PDF)
 .github/     GitHub Actions CI workflow (tests + train + quality gate)
 Dockerfile   container for the API
 ```
@@ -76,10 +78,10 @@ Dockerfile   container for the API
 | Baseline + 2 models, Optuna (25 trials), MLflow tracking | Done, run |
 | Evaluation, calibration, fairness (Fairlearn), SHAP | Done, run |
 | Simulator + 3 policies incl. Q-learning | Done, run |
-| FastAPI + Pydantic validation + web UI (order advice + results dashboard) | Done, run on Windows laptop (tests pass) |
+| FastAPI + Pydantic validation + control-room web UI (live order advice + results) | Done, run on Windows laptop (tests pass) |
 | Nightly batch scoring (text-format LightGBM models) | Done, run |
 | Drift detection (PSI + Evidently) + retraining trigger | Done, run |
-| GitHub Actions workflow | Written; quality gate script run locally (PASS); not yet run on GitHub |
+| GitHub Actions workflow | Done, runs on every push on GitHub (tests + quality gate pass) |
 | Dockerfile | Written; **not built/run** |
 | DiCE counterfactuals | **Not implemented** (replaced by a what-if: the API shows how stock level changes the order) |
 | DVC | Not used; data versions tracked by hash in data_version.json and logged to MLflow |
