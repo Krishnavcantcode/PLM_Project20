@@ -145,8 +145,7 @@ tr.best td:first-child::before{content:"★ ";}
 
 <div class="top">
  <div class="brand"><div class="logo"></div><div>Replenishment Control Room<small>Project 20 · Krishnav Shende (2410807) · PLM BTECH CAP 501</small></div></div>
- <div class="navlinks"><a href="#live">Live</a><a href="#results">Results</a><a href="/docs" target="_blank">API docs</a></div>
- <div class="counters" id="counters">loading…</div>
+ <div class="navlinks" style="margin-left:auto"><a href="#live">Live</a><a href="#results">Results</a><a href="/docs" target="_blank">API docs</a></div>
  <div class="live off" id="live-ind"><span class="dot"></span><span id="live-txt">API connecting</span></div>
 </div>
 
@@ -167,7 +166,6 @@ tr.best td:first-child::before{content:"★ ";}
     <button class="run" id="go">Run the model ▸</button>
     <div class="err" id="err"></div>
    </div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Scoreboard · 84 test days</div><div class="pb" id="score">…</div></div>
   </div>
 
   <!-- centre -->
@@ -176,7 +174,6 @@ tr.best td:first-child::before{content:"★ ";}
     <div class="chartwrap pb" style="padding-bottom:4px"><svg id="chart" viewBox="0 0 760 270"></svg></div>
     <div class="legend"><span><i style="background:#8696ad"></i>last 21 days (real sales)</span><span><i style="background:var(--teal)"></i>forecast (LightGBM)</span>
      <span><i style="background:rgba(45,212,191,.28);height:9px"></i>80% range (P10–P90)</span><span><i style="background:var(--ink);width:6px;height:6px;border-radius:50%"></i>what really sold</span></div>
-    <div class="days" id="days"></div>
     <div class="say" id="say1"><b>Say this</b>…</div>
    </div>
    <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Shelf projection · next 7 days<span class="tag">lead time 2 days</span></div>
@@ -191,23 +188,13 @@ tr.best td:first-child::before{content:"★ ";}
    <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Decision<span class="tag">forecast-driven (s,S) + EOQ</span></div><div class="pb">
     <div class="big"><span class="v" id="order">–</span><span class="u">units to order today</span></div>
     <div class="verdict" id="verdict"></div>
-    <div class="gauge"><svg id="gauge" viewBox="0 0 330 96"></svg></div>
     <div class="kv" id="ladder" style="margin-top:8px"></div>
     <div class="vs">
      <div class="c"><div class="l">rule-based (s,S) advice</div><div class="x" id="vs1" style="color:var(--amber)">–</div></div>
      <div class="c"><div class="l">Q-learning agent would order</div><div class="x" id="vs2" style="color:var(--violet)">–</div></div>
     </div>
    </div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>Why this forecast · SHAP<span class="tag">top 4, day 1</span></div><div class="pb">
-    <div class="drv" id="drivers"></div>
-    
-   </div></div>
   </div>
- </div>
-
- <div class="bottom">
-  <div class="panel"><div class="ph"><i style="background:var(--green)"></i>Event log<span class="tag">live API calls</span></div><div class="log" id="log"></div></div>
-  <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Headline numbers</div><div class="kpis" id="kpis"></div></div>
  </div>
 
  <!-- RESULTS -->
@@ -218,22 +205,12 @@ tr.best td:first-child::before{content:"★ ";}
    <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Forecast race · test WAPE (lower is better)</div><div class="pb" id="r-model"></div><div class="say" id="say-m"></div></div>
    <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Ordering policy race</div><div class="pb" id="r-policy"></div><div class="say" id="say-p"></div></div>
   </div>
-  <div class="rgrid3">
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Fairness · fill rate by state</div><div class="pb" id="r-fair"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--coral)"></i>Drift monitor · PSI</div><div class="pb" id="r-drift"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Q-learning · training cost</div><div class="pb" id="r-rl"></div></div>
-  </div>
-  <div class="rgrid3">
-   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>Feature importance · mean |SHAP|</div><div class="pb" id="r-shap"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Learned Q-policy</div><div class="pb" id="r-q"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Data &amp; model card</div><div class="pb" id="r-card"></div></div>
-  </div>
  </div>
  <div class="foot">Real Walmart M5 data · LightGBM Tweedie + Optuna · (s,S)+EOQ · tabular Q-learning · FastAPI · github.com/Krishnavcantcode/PLM_Project20</div>
 </div>
 
 <script>
-const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id)||document.createElement('div');
 const fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
 const pct=(x,d=1)=>(x*100).toFixed(d)+'%';
 const LEAD=2;
@@ -378,8 +355,7 @@ function results(){
  const names={'Classic (s,S) rule':'Classic (s,S)','Forecast + safety stock':'Forecast-driven (s,S)','Q-learning agent':'Q-learning'};
  const keys=Object.keys(p); const best=keys.reduce((a,k)=>p[k].total_cost<p[a].total_cost?k:a,keys[0]);
  $('r-policy').innerHTML=`<table><tr><th>policy</th><th>total cost $</th><th>vs classic</th><th>fill rate</th><th>stock-out days</th><th>orders</th></tr>`+
-  keys.map(k=>`<tr class="${k===best?'best':''}"><td>${names[k]||k}</td><td>${fmt(p[k].total_cost,0)}</td><td>${p[k].cost_vs_classic_pct>0?'+':''}${p[k].cost_vs_classic_pct}%</td><td>${pct(p[k].fill_rate)}</td><td>${pct(p[k].stockout_day_share)}</td><td>${fmt(p[k].orders_placed,0)}</td></tr>`).join('')+`</table>`+
-  `<div style="margin-top:10px">`+hbars(keys.map((k,i)=>[names[k],p[k].total_cost,['#56657c','#f5b942','#a78bfa'][i]]),Math.max(...keys.map(k=>p[k].total_cost))*1.05,null,v=>'$'+fmt(v/1000,1)+'k')+`</div>`;
+  keys.map(k=>`<tr class="${k===best?'best':''}"><td>${names[k]||k}</td><td>${fmt(p[k].total_cost,0)}</td><td>${p[k].cost_vs_classic_pct>0?'+':''}${p[k].cost_vs_classic_pct}%</td><td>${pct(p[k].fill_rate)}</td><td>${pct(p[k].stockout_day_share)}</td><td>${fmt(p[k].orders_placed,0)}</td></tr>`).join('')+`</table>`;
  const fd=p['Forecast + safety stock'],ql=p['Q-learning agent'];
  $('say-p').innerHTML=`<b>Say this</b>Same stores, same 84 days, same simulator. Using the forecast cuts total cost ${Math.abs(fd.cost_vs_classic_pct)}% and raises fill rate to ${pct(fd.fill_rate)}. Q-learning saves ${Math.abs(ql.cost_vs_classic_pct)}% by keeping less stock, but its stock-out days rise to ${pct(ql.stockout_day_share)}. So the forecast-driven rule is my recommendation, and Q-learning is the experiment.`;
  // fairness
