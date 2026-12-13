@@ -55,6 +55,14 @@ MIN_DATE = DF.loc[DF.day_num > VAL_END, "date"].min().date()
 MAX_DATE = (DF["date"].max() - pd.Timedelta(days=6)).date()
 
 
+def _show(v):
+    """Feature value for display. Lags on stock-out days are blank on purpose (censored demand), LightGBM handles them."""
+    if isinstance(v, str):
+        return v
+    f = float(v)
+    return "blank (stock-out)" if np.isnan(f) else round(f, 2)
+
+
 def shap_values(row: pd.DataFrame) -> np.ndarray:
     """SHAP values for one row (exact TreeSHAP from LightGBM, precomputed in the batch run)."""
     return row[[f"shap_{f}" for f in FEATS]].to_numpy(dtype=float)[0]
@@ -149,7 +157,7 @@ def recommend_order(req: OrderRequest):
             "forecast_next_3_days": round(cover, 1), "safety_stock": round(safety, 1),
             "reorder_point": round(reorder_point, 1), "eoq_batch": round(eoq, 1), "stock_position": position,
             "q_learning_agent_would_order": rl_order, "reason": reason,
-            "top_forecast_drivers_shap": [{"feature": f, "value": (str(v) if isinstance(v, str) else round(float(v), 2)),
+            "top_forecast_drivers_shap": [{"feature": f, "value": _show(v),
                                            "effect_on_log_demand": round(float(s), 3)} for f, s, v in drivers]}
 
 

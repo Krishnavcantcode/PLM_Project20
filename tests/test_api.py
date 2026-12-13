@@ -32,3 +32,10 @@ def test_recommendation_is_valid():
     assert isinstance(d["recommended_order_units"], int) and d["recommended_order_units"] > 0
     assert len(client.get("/forecast", params={"store_id": "CA_3", "item_id": "FOODS_3_090",
                                                "as_of_date": "2016-04-01"}).json()["days"]) == 7
+
+
+def test_stockout_history_does_not_crash():
+    # FOODS_3_120 at CA_2 had stock-outs before this date, so some lag features are blank (censored)
+    r = client.post("/recommend-order", json={"store_id": "CA_2", "item_id": "FOODS_3_120", "on_hand": 20,
+                                              "as_of_date": "2016-04-01"})
+    assert r.status_code == 200
