@@ -1,0 +1,11 @@
+data/raw/*.csv
+data/raw/*.zip
+__pycache__/
+*.pyc
+mlruns/
+.ipynb_checkpoints/
+_to_delete/
+setup_log.txt
+report_build/*.docx
+models/forecaster.joblib
+models/*.joblib

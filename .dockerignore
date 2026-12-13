@@ -1,0 +1,6 @@
+data/raw
+mlruns
+mlflow.db
+reports
+notebooks
+__pycache__
