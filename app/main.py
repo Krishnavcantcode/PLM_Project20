@@ -162,8 +162,17 @@ def _load(name):
 def results():
     """Headline project results for the dashboard tab (read from the evaluation outputs)."""
     fr, inv, dr = _load("forecast_results.json"), _load("inventory_results.json"), _load("drift_results.json")
+    dv = json.loads((ROOT / "data" / "processed" / "data_version.json").read_text())
+    fs = fr.get("feature_selection", {})
     return {"forecast_test": fr.get("test_comparison", {}), "calibration": fr.get("calibration", {}),
-            "policies": inv.get("test", {}), "drift_psi": dr.get("psi", {}), "retrain": dr.get("retrain_decision", {})}
+            "policies": inv.get("test", {}), "drift_psi": dr.get("psi", {}), "retrain": dr.get("retrain_decision", {}),
+            "drift_status": dr.get("status", {}), "rows": fr.get("rows", {}), "windows": fr.get("windows", {}),
+            "features_selected": fs.get("selected", []), "features_dropped": fs.get("dropped", []),
+            "optuna": {k: fr.get("optuna", {}).get(k) for k in ("n_trials", "sampler", "best_val_MAE", "default_val_MAE")},
+            "nfr1": fr.get("requirement_nfr1", {}), "shap_mean_abs": fr.get("shap_mean_abs", {}),
+            "rl_curve": inv.get("rl_training_cost_curve", []), "q_policy": inv.get("q_table", {}),
+            "assumptions": inv.get("assumptions", {}),
+            "data_version": {k: dv.get(k) for k in ("version", "sha256_16", "rows", "series", "items", "first_date", "last_date")}}
 
 
 PAGE = (Path(__file__).parent / "page.html").read_text(encoding="utf-8")

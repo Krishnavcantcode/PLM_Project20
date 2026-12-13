@@ -1,113 +1,447 @@
-<!DOCTYPE html><html><head><meta charset="utf-8"><title>Project 20 - Retail Inventory Replenishment</title>
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Project 20 · Replenishment Control Room</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-:root{--navy:#14284b;--amber:#e0a526;--grey:#b8c4d8;--ink:#1d2433;--line:#d6dde8;--bg:#f5f7fb;--green:#2f7d4f;--red:#c0392b}
+:root{
+ --bg:#070b12;--panel:#0d1420;--panel2:#111a29;--line:#1c2738;--line2:#26344a;
+ --ink:#e6edf6;--mute:#8696ad;--dim:#56657c;
+ --teal:#2dd4bf;--amber:#f5b942;--coral:#fb7185;--violet:#a78bfa;--sky:#60a5fa;--green:#4ade80;
+ --mono:"Cascadia Mono","Cascadia Code",Consolas,"SF Mono",Menlo,monospace;
+ --sans:"Segoe UI Variable","Segoe UI",system-ui,-apple-system,Arial,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:var(--navy);color:#fff;padding:18px 32px}
-header h1{margin:0;font-size:24px}
-header .sub{color:#cfd8e8;font-size:14px;margin-top:4px}
-nav{display:flex;gap:6px;padding:0 32px;background:var(--navy)}
-nav button{background:transparent;color:#cfd8e8;border:0;padding:10px 18px;font-size:15px;cursor:pointer;border-bottom:3px solid transparent}
-nav button.on{color:#fff;border-bottom-color:var(--amber);font-weight:600}
-main{max-width:1180px;margin:22px auto;padding:0 24px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 20px;margin-bottom:16px}
-.row{display:flex;gap:16px;flex-wrap:wrap}
-.row>.card{flex:1;min-width:260px}
-label{display:inline-block;margin:6px 14px 6px 0;font-size:14px;color:#33415c}
-select,input{padding:6px 8px;font-size:14px;border:1px solid var(--line);border-radius:6px;margin-left:4px}
-button.go{background:var(--navy);color:#fff;border:0;padding:9px 22px;font-size:15px;border-radius:6px;cursor:pointer}
-button.go:hover{background:#1f3a6b}
-.big{font-size:44px;font-weight:700;color:var(--navy);line-height:1}
-.muted{color:#5b6782;font-size:13px}
-.amber{border-left:6px solid var(--amber)}
-.kpi{text-align:left}.kpi .v{font-size:30px;font-weight:700;color:var(--navy)}.kpi .l{font-size:13px;color:#5b6782}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);
+ background-image:radial-gradient(1200px 600px at 70% -10%,rgba(45,212,191,.07),transparent 60%),
+ radial-gradient(900px 500px at 0% 110%,rgba(167,139,250,.06),transparent 60%);min-height:100vh}
+.mono{font-family:var(--mono)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:22px;padding:10px 22px;
+ background:rgba(7,11,18,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:.2px;white-space:nowrap}
+.brand .logo{width:26px;height:26px;border-radius:7px;background:conic-gradient(from 200deg,var(--teal),var(--violet),var(--amber),var(--teal));
+ box-shadow:0 0 18px rgba(45,212,191,.35)}
+.brand small{display:block;color:var(--mute);font-weight:400;font-size:11.5px}
+.counters{display:flex;gap:18px;margin-left:auto;font-family:var(--mono);font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden}
+.counters b{color:var(--ink);font-weight:600}
+.live{display:flex;align-items:center;gap:7px;font:12px var(--mono);color:var(--green);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 1.8s infinite}
+.live.off{color:var(--coral)}.live.off .dot{background:var(--coral);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(74,222,128,.55)}70%{box-shadow:0 0 0 9px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.navlinks{display:flex;gap:4px}
+.navlinks a{color:var(--mute);text-decoration:none;font-size:12.5px;padding:5px 10px;border-radius:6px;border:1px solid transparent}
+.navlinks a:hover{color:var(--ink);border-color:var(--line2)}
+/* lifecycle strip */
+.wrap{max-width:1500px;margin:0 auto;padding:16px 22px 40px}
+.pipe{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.stage{position:relative;padding:9px 12px 10px 26px;cursor:pointer;border-right:1px solid var(--line);transition:background .15s}
+.stage:last-child{border-right:0}
+.stage:hover{background:var(--panel2)}
+.stage.on{background:linear-gradient(180deg,rgba(45,212,191,.12),rgba(45,212,191,.02))}
+.stage .n{position:absolute;left:9px;top:10px;font:11px var(--mono);color:var(--dim)}
+.stage .t{font-size:12.5px;font-weight:600}
+.stage .k{font:11.5px var(--mono);color:var(--teal);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.on .n{color:var(--teal)}
+.stage::after{content:"";position:absolute;right:-6px;top:50%;width:10px;height:10px;transform:translateY(-50%) rotate(45deg);
+ background:inherit;border-top:1px solid var(--line);border-right:1px solid var(--line);z-index:2}
+.stage:last-child::after{display:none}
+.stagebox{margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;background:var(--panel);
+ font-size:13px;color:#c7d2e2;display:none}
+.stagebox.show{display:block;animation:fade .2s ease-out}
+.stagebox b{color:var(--ink)}
+@keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+/* panels */
+.grid{display:grid;grid-template-columns:290px minmax(0,1fr) 360px;gap:14px;margin-top:14px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:11.5px var(--mono);
+ color:var(--mute);text-transform:uppercase;letter-spacing:.6px;background:rgba(255,255,255,.015)}
+.ph .tag{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--dim)}
+.ph i{width:6px;height:6px;border-radius:2px;display:inline-block}
+.pb{padding:12px 14px}
+.stack>.panel+.panel{margin-top:14px}
+/* controls */
+.field{margin-bottom:10px}
+.field label{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);margin-bottom:4px;font-family:var(--mono)}
+.field label b{color:var(--ink);font-weight:600}
+select,input[type=date],input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:7px;
+ padding:7px 9px;font:13px var(--mono);outline:none;color-scheme:dark}
+select:focus,input:focus{border-color:var(--teal)}
+input[type=range]{width:100%;accent-color:var(--amber)}
+.run{width:100%;margin-top:4px;padding:9px;border:0;border-radius:8px;font:600 13px var(--sans);cursor:pointer;color:#05231f;
+ background:linear-gradient(90deg,var(--teal),#5eead4);transition:transform .1s ease-out,filter .15s}
+.run:hover{filter:brightness(1.08)}.run:active{transform:scale(.98)}
+.err{color:var(--coral);font:12px var(--mono);margin-top:8px;min-height:1em}
+.brief{font-size:13px;color:#c7d2e2}
+.brief b{color:var(--ink)}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font:12.5px var(--mono)}
+.kv span:nth-child(odd){color:var(--mute)}
+.kv span:nth-child(even){text-align:right}
+/* centre */
+.chartwrap{position:relative}
+svg{display:block;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:10.5px}
+svg text:not([fill]){fill:var(--mute)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:11.5px var(--mono);color:var(--mute);padding:0 14px 10px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+.draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw .7s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.say{margin:10px 14px 14px;padding:9px 12px;border-radius:8px;background:rgba(245,185,66,.07);border:1px dashed rgba(245,185,66,.35);
+ font-size:13px;color:#f3dca8}
+.say>b:first-child{color:var(--amber);font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.6px;margin-right:6px}
+.say b{color:#fff3d6}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 14px 12px}
+.day{border:1px solid var(--line);border-radius:7px;padding:6px 7px;background:var(--panel2);font:11.5px var(--mono)}
+.day .d{color:var(--mute)}
+.day .f{font-size:15px;color:var(--teal);font-weight:600}
+.day .a{color:var(--ink)}
+.day.out{border-color:rgba(251,113,133,.5)}
+.chip{display:inline-block;padding:1px 6px;border-radius:5px;font:10.5px var(--mono)}
+.chip.in{background:rgba(74,222,128,.12);color:var(--green)}
+.chip.outc{background:rgba(251,113,133,.14);color:var(--coral)}
+/* decision */
+.big{display:flex;align-items:baseline;gap:8px}
+.big .v{font:700 46px/1 var(--mono);color:var(--amber);text-shadow:0 0 24px rgba(245,185,66,.25)}
+.big .u{color:var(--mute);font-size:13px}
+.verdict{font-size:13px;color:#c7d2e2;margin:6px 0 10px}
+.gauge{display:flex;gap:12px;align-items:stretch}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.vs .c{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2)}
+.vs .c .l{font:11px var(--mono);color:var(--mute)}
+.vs .c .x{font:600 20px var(--mono)}
+.drv{display:grid;grid-template-columns:auto 1fr auto;gap:6px 8px;align-items:center;font:12px var(--mono)}
+.bar{height:8px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
+.bar>s{position:absolute;top:0;bottom:0;border-radius:4px;transition:width .3s ease-out}
+/* log */
+.bottom{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;margin-top:14px}
+.log{height:170px;overflow:auto;padding:8px 12px;font:12px/1.6 var(--mono);color:#a9b6c9;background:#060a10}
+.log .ts{color:var(--dim)}.log .ok{color:var(--green)}.log .bad{color:var(--coral)}.log .hi{color:var(--amber)}.log .tl{color:var(--teal)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:0}
+.kpi{padding:11px 14px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.kpi:nth-child(2n){border-right:0}
+.kpi .v{font:600 22px var(--mono)}
+.kpi .l{font-size:11.5px;color:var(--mute)}
+.kpi .p{font-size:11.5px;color:#b6c2d4;margin-top:2px}
+/* results */
+h2.sec{margin:30px 0 4px;font-size:15px;font-weight:650;display:flex;align-items:center;gap:10px}
+h2.sec::before{content:"";width:18px;height:2px;background:var(--teal)}
+.secsub{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rgrid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+table{width:100%;border-collapse:collapse;font:12.5px var(--mono)}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{background:#eef2f8;color:var(--navy)}
-tr.best td{background:#fff4d6;font-weight:600}
-.drv li{margin:4px 0}.up{color:var(--green);font-weight:600}.dn{color:var(--red);font-weight:600}
-.err{color:var(--red);font-weight:600}
-.pill{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:600}
-.ok{background:#e3f3e9;color:var(--green)}.warn{background:#fde8e8;color:var(--red)}
-h3{margin:2px 0 10px;color:var(--navy);font-size:16px}
-svg text{font-family:"Segoe UI",Arial,sans-serif}
+th{color:var(--mute);font-weight:500;font-size:11.5px}
+tr.best td{color:var(--amber)}
+tr.best td:first-child::before{content:"★ ";}
+.hbar{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;font:12px var(--mono);margin:7px 0}
+.hbar .bar{height:12px}
+.psi td.s{color:var(--green)}.psi td.w{color:var(--amber)}.psi td.x{color:var(--coral);font-weight:700}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font:11px var(--mono)}
+.pill.g{background:rgba(74,222,128,.12);color:var(--green)}.pill.r{background:rgba(251,113,133,.14);color:var(--coral)}
+.foot{margin-top:26px;color:var(--dim);font:11.5px var(--mono);text-align:center}
+@media (max-width:1200px){.grid{grid-template-columns:1fr 1fr}.grid>.stack:nth-child(2){grid-column:1/-1;order:-1}.bottom,.rgrid,.rgrid3{grid-template-columns:1fr}.pipe{grid-template-columns:repeat(4,1fr)}}
 </style></head><body>
-<header><h1>Retail Inventory Replenishment</h1>
-<div class="sub">Project 20 &middot; Krishnav Shende (2410807) &middot; real Walmart M5 data &middot; 20 food items &times; 10 stores in CA, TX, WI</div></header>
-<nav><button id="t1" class="on" onclick="tab(1)">Order advice</button><button id="t2" onclick="tab(2)">Results dashboard</button></nav>
-<main>
-<section id="p1">
-<div class="card"><label>Store<select id="store"></select></label><label>Item<select id="item"></select></label>
-<label>Date<input type="date" id="asof"></label><label>Units on shelf<input type="number" id="onhand" value="20" min="0" style="width:90px"></label>
-<label>Units already ordered<input type="number" id="onorder" value="0" min="0" style="width:90px"></label>
-<button class="go" onclick="go()">Get advice</button> <span id="msg" class="err"></span></div>
-<div id="out"></div>
-</section>
-<section id="p2" style="display:none"><div id="dash"><div class="card">Loading results&hellip;</div></div></section>
-</main>
+
+<div class="top">
+ <div class="brand"><div class="logo"></div><div>Replenishment Control Room<small>Project 20 · Krishnav Shende (2410807) · PLM BTECH CAP 501</small></div></div>
+ <div class="navlinks"><a href="#live">Live</a><a href="#results">Results</a><a href="/docs" target="_blank">API docs</a></div>
+ <div class="counters" id="counters">loading…</div>
+ <div class="live off" id="live-ind"><span class="dot"></span><span id="live-txt">API connecting</span></div>
+</div>
+
+<div class="wrap">
+ <!-- lifecycle -->
+ <div class="pipe" id="pipe"></div>
+ <div class="stagebox" id="stagebox"></div>
+
+ <div class="grid" id="live">
+  <!-- left rail -->
+  <div class="stack">
+   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Controls<span class="tag">POST /recommend-order</span></div><div class="pb">
+    <div class="field"><label>store</label><select id="store"></select></div>
+    <div class="field"><label>item</label><select id="item"></select></div>
+    <div class="field"><label>replay date <b id="rng"></b></label><input type="date" id="asof"></div>
+    <div class="field"><label>units on shelf now <b id="ohv">20</b></label><input type="range" id="onhand" min="0" max="400" value="20"></div>
+    <div class="field"><label>units already on order</label><input type="number" id="onorder" min="0" max="100000" value="0"></div>
+    <button class="run" id="go">Run the model ▸</button>
+    <div class="err" id="err"></div>
+   </div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>The brief</div><div class="pb brief">
+    A store manager has <b>20 units</b> of a food item on the shelf. A delivery takes <b>2 days</b>.
+    Order too little and the shelf goes empty (lost sales). Order too much and money sits in the back room (holding cost).
+    <br><br>This screen <b>forecasts demand</b> for the next 7 days, then turns that forecast into <b>one order number</b> with a reason, and compares it with a <b>Q-learning agent</b>.
+   </div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Scoreboard · 84 test days</div><div class="pb" id="score">…</div></div>
+  </div>
+
+  <!-- centre -->
+  <div class="stack">
+   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Demand forecast<span class="tag" id="fc-tag">GET /forecast</span></div>
+    <div class="chartwrap pb" style="padding-bottom:4px"><svg id="chart" viewBox="0 0 760 270"></svg></div>
+    <div class="legend"><span><i style="background:#8696ad"></i>last 21 days (real sales)</span><span><i style="background:var(--teal)"></i>forecast (LightGBM)</span>
+     <span><i style="background:rgba(45,212,191,.28);height:9px"></i>80% range (P10–P90)</span><span><i style="background:var(--ink);width:6px;height:6px;border-radius:50%"></i>what really sold</span></div>
+    <div class="days" id="days"></div>
+    <div class="say" id="say1"><b>Say this</b>…</div>
+   </div>
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Shelf projection · next 7 days<span class="tag">uses the forecast above · order arrives on day 3 (lead time 2)</span></div>
+    <div class="pb" style="padding-bottom:4px"><svg id="shelf" viewBox="0 0 760 190"></svg></div>
+    <div class="legend"><span><i style="background:var(--coral)"></i>if we do NOT order</span><span><i style="background:var(--amber)"></i>if we follow the advice</span><span><i style="background:rgba(251,113,133,.25);height:9px"></i>empty shelf = lost sales</span></div>
+    <div class="say" id="say2"><b>Say this</b>…</div>
+   </div>
+  </div>
+
+  <!-- right -->
+  <div class="stack">
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Decision<span class="tag">forecast-driven (s,S) + EOQ</span></div><div class="pb">
+    <div class="big"><span class="v" id="order">–</span><span class="u">units to order today</span></div>
+    <div class="verdict" id="verdict"></div>
+    <div class="gauge"><svg id="gauge" viewBox="0 0 330 150"></svg></div>
+    <div class="kv" id="ladder" style="margin-top:8px"></div>
+    <div class="vs">
+     <div class="c"><div class="l">rule-based (s,S) advice</div><div class="x" id="vs1" style="color:var(--amber)">–</div></div>
+     <div class="c"><div class="l">Q-learning agent would order</div><div class="x" id="vs2" style="color:var(--violet)">–</div></div>
+    </div>
+   </div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>Why this forecast · SHAP<span class="tag">top 4, day 1</span></div><div class="pb">
+    <div class="drv" id="drivers"></div>
+    <div style="font-size:11.5px;color:var(--mute);margin-top:8px">Blue pushes demand up, coral pushes it down. Effect is on log-demand.</div>
+   </div></div>
+  </div>
+ </div>
+
+ <div class="bottom">
+  <div class="panel"><div class="ph"><i style="background:var(--green)"></i>Event log<span class="tag">real calls to this API, timed in your browser</span></div><div class="log" id="log"></div></div>
+  <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Headline numbers</div><div class="kpis" id="kpis"></div></div>
+ </div>
+
+ <!-- RESULTS -->
+ <div id="results">
+  <h2 class="sec">Results · every number below is read live from reports/*.json</h2>
+  <p class="secsub">Test window 29 Feb – 22 May 2016 (84 days), 200 item-store series, never seen during training or tuning.</p>
+  <div class="rgrid">
+   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Forecast race · test WAPE (lower is better)</div><div class="pb" id="r-model"></div><div class="say" id="say-m"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Ordering policy race · same 200 series × 84 days</div><div class="pb" id="r-policy"></div><div class="say" id="say-p"></div></div>
+  </div>
+  <div class="rgrid3">
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Fairness · fill rate by state</div><div class="pb" id="r-fair"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--coral)"></i>Drift monitor · PSI</div><div class="pb" id="r-drift"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Q-learning · training cost per episode</div><div class="pb" id="r-rl"></div></div>
+  </div>
+  <div class="rgrid3">
+   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>What the model looks at · mean |SHAP|</div><div class="pb" id="r-shap"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Learned Q-policy · what the agent does</div><div class="pb" id="r-q"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Data &amp; model card</div><div class="pb" id="r-card"></div></div>
+  </div>
+ </div>
+ <div class="foot">Real Walmart M5 data · LightGBM Tweedie + Optuna · (s,S)+EOQ · tabular Q-learning · FastAPI · github.com/Krishnavcantcode/PLM_Project20</div>
+</div>
+
 <script>
-const NAVY='#14284b',AMBER='#e0a526',GREY='#b8c4d8';
-function tab(n){p1.style.display=n==1?'':'none';p2.style.display=n==2?'':'none';t1.className=n==1?'on':'';t2.className=n==2?'on':'';if(n==2&&!window.dashDone)dash_()}
-async function init(){const d=await (await fetch('/items')).json();
-for(const s of d.stores)store.add(new Option(s,s));for(const i of d.items)item.add(new Option(i,i));
-store.value='CA_3';item.value='FOODS_3_090';asof.min=d.replay_dates[0];asof.max=d.replay_dates[1];asof.value='2016-04-01'}
-function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+const $=id=>document.getElementById(id);
+const fmt=(x,d=1)=>Number(x).toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:d});
+const pct=(x,d=1)=>(x*100).toFixed(d)+'%';
+const LEAD=2;
+let R=null;      // /results
+let lastRun=null;
 
-function lineChart(hist,days){
- const W=1080,H=300,L=50,R=20,T=20,B=40;const all=[...hist.map(h=>({d:h.date,a:h.actual_sales})),...days.map(x=>({d:x.date,a:x.actual_sales,f:x.forecast,lo:x.low_10pct,hi:x.high_90pct}))];
- const n=all.length,mx=Math.max(...all.map(p=>Math.max(p.a,p.hi||0)))*1.1||1;
- const x=i=>L+i*(W-L-R)/(n-1),y=v=>T+(H-T-B)*(1-v/mx);const k0=hist.length;
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;
- for(let g=0;g<=4;g++){const v=mx*g/4;s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#eef2f8"/><text x="${L-6}" y="${y(v)+4}" font-size="11" text-anchor="end" fill="#5b6782">${Math.round(v)}</text>`}
- const band=all.slice(k0);let up=band.map((p,i)=>`${x(k0+i)},${y(p.hi)}`).join(' '),dn=band.map((p,i)=>`${x(k0+i)},${y(p.lo)}`).reverse().join(' ');
- s+=`<rect x="${x(k0)-4}" y="${T}" width="${W-R-x(k0)+4}" height="${H-T-B}" fill="#fff8e6"/>`;
- s+=`<polygon points="${up} ${dn}" fill="${AMBER}" opacity="0.35"/>`;
- s+=`<polyline points="${all.map((p,i)=>x(i)+','+y(p.a)).join(' ')}" fill="none" stroke="#333" stroke-width="1.8"/>`;
- s+=`<polyline points="${band.map((p,i)=>x(k0+i)+','+y(p.f)).join(' ')}" fill="none" stroke="${NAVY}" stroke-width="3"/>`;
- band.forEach((p,i)=>s+=`<circle cx="${x(k0+i)}" cy="${y(p.f)}" r="4" fill="${NAVY}"/>`);
- all.forEach((p,i)=>{if(i%3==0||i>=k0)s+=`<text x="${x(i)}" y="${H-B+16}" font-size="10" text-anchor="middle" fill="#5b6782">${p.d.slice(5)}</text>`});
- s+=`<text x="${x(k0)+6}" y="${T+14}" font-size="12" fill="${NAVY}" font-weight="600">forecast window</text>`;
- s+=`<g font-size="12"><rect x="${L+10}" y="${T+2}" width="12" height="3" fill="#333"/><text x="${L+28}" y="${T+7}">actual sales</text>
- <rect x="${L+120}" y="${T+2}" width="12" height="3" fill="${NAVY}"/><text x="${L+138}" y="${T+7}">forecast</text>
- <rect x="${L+210}" y="${T}" width="12" height="8" fill="${AMBER}" opacity="0.5"/><text x="${L+228}" y="${T+7}">80% range</text></g></svg>`;return s}
+function log(msg,cls=''){const t=new Date().toTimeString().slice(0,8);const el=$('log');
+ el.insertAdjacentHTML('beforeend',`<div><span class="ts">[${t}]</span> <span class="${cls}">${msg}</span></div>`);el.scrollTop=el.scrollHeight;}
+async function timed(url,opt){const t0=performance.now();const r=await fetch(url,opt);const ms=performance.now()-t0;let j=null;try{j=await r.json()}catch(e){}return {r,j,ms};}
 
-async function go(){msg.textContent='';const body={store_id:store.value,item_id:item.value,on_hand:+onhand.value,on_order:+onorder.value,as_of_date:asof.value};
- const r=await fetch('/recommend-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
- if(!r.ok){msg.textContent=(d.detail&&d.detail[0]&&d.detail[0].msg)||JSON.stringify(d.detail);out.innerHTML='';return}
- const f=await (await fetch(`/forecast?store_id=${store.value}&item_id=${item.value}&as_of_date=${asof.value}`)).json();
- const drv=d.top_forecast_drivers_shap.map(x=>`<li><b>${esc(x.feature)}</b> = ${esc(x.value)} &rarr; <span class="${x.effect_on_log_demand>0?'up':'dn'}">${x.effect_on_log_demand>0?'pushes demand UP':'pushes demand DOWN'}</span> <span class="muted">(${x.effect_on_log_demand})</span></li>`).join('');
- const rows=f.days.map(x=>`<tr><td>${x.date}</td><td>${x.forecast}</td><td>${x.low_10pct} &ndash; ${x.high_90pct}</td><td>${x.actual_sales}</td><td>${x.actual_sales>=x.low_10pct&&x.actual_sales<=x.high_90pct?'<span class="pill ok">inside</span>':'<span class="pill warn">outside</span>'}</td></tr>`).join('');
- out.innerHTML=`<div class="row"><div class="card amber" style="flex:1.2"><div class="muted">Recommended order today (${d.as_of_date})</div><div class="big">${d.recommended_order_units} units</div>
- <p>${esc(d.reason)}</p><div class="muted">Policy: ${esc(d.policy)} &middot; Q-learning agent would order ${d.q_learning_agent_would_order} units</div></div>
- <div class="card"><h3>The numbers behind it</h3><table><tr><td>Forecast, next 3 days</td><td>${d.forecast_next_3_days}</td></tr><tr><td>Safety stock</td><td>${d.safety_stock}</td></tr>
- <tr><td>Reorder point</td><td>${d.reorder_point}</td></tr><tr><td>EOQ batch</td><td>${d.eoq_batch}</td></tr><tr><td>Stock position</td><td>${d.stock_position}</td></tr></table></div></div>
- <div class="card"><h3>Forecast vs what really sold</h3>${lineChart(f.history,f.days)}</div>
- <div class="row"><div class="card"><h3>Why the forecast is what it is (SHAP)</h3><ul class="drv">${drv}</ul><div class="muted">Values on the model's log scale; positive = more demand expected.</div></div>
- <div class="card"><h3>Day by day</h3><table><tr><th>date</th><th>forecast</th><th>80% range</th><th>actual</th><th></th></tr>${rows}</table></div></div>`}
+/* ---------- lifecycle strip (real numbers filled from /results) ---------- */
+function buildPipe(){
+ const p=R.policies, fc=R.forecast_test, dv=R.data_version;
+ const best=p['Forecast + safety stock'];
+ const S=[
+  ['Problem','cut cost, keep fill ≥ 98%',`<b>Problem:</b> stores lose money two ways: empty shelves (lost sales) and too much stock (holding cost). Goal: cut total cost while keeping fill rate ≥ 98% and staying fair across states and SNAP days.`],
+  ['Data',`${fmt(dv.rows,0)} rows`,`<b>Data:</b> real Walmart M5 sales. ${dv.items} items × 10 stores = ${dv.series} series, ${dv.first_date} → ${dv.last_date}. Version ${dv.version}, fingerprint <span class="mono">${dv.sha256_16}</span>. Stock-out days flagged as censored demand, not treated as zero demand.`],
+  ['Features',`${R.features_selected.length} kept, ${R.features_dropped.length} dropped`,`<b>Features:</b> only information known 7+ days ahead (lags 7–28, rolling means, weekday, price). Mutual information + LightGBM gain dropped <span class="mono">${R.features_dropped.join(', ')}</span>.`],
+  ['Model',`WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)}`,`<b>Model:</b> LightGBM with Tweedie loss, tuned by Optuna (${R.optuna.n_trials} trials, ${R.optuna.sampler}). Test WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)} vs ${pct(fc['Seasonal naive (baseline)'].WAPE)} for the naive baseline. Requirement NFR-1 (≤ ${pct(R.nfr1.threshold)}) ${R.nfr1.met?'met':'not met'}.`],
+  ['Policy',`cost ${best.cost_vs_classic_pct}%`,`<b>Policy:</b> the forecast feeds a (s,S) reorder rule with safety stock and an EOQ batch. Compared against a classic (s,S) rule and a Q-learning agent on the same simulator: ${fmt(best.total_cost,0)} vs ${fmt(p['Classic (s,S) rule'].total_cost,0)} dollars.`],
+  ['Deploy','FastAPI · batch scoring',`<b>Deploy:</b> nightly batch scoring stores forecasts, P10/P90 and SHAP. This FastAPI service serves them with Pydantic input checks. GitHub Actions runs the tests and a quality gate on every push.`],
+  ['Monitor','PSI drift + retrain rule',`<b>Monitor:</b> PSI per feature. Above 0.25 on a top feature means retrain. Normal and holiday periods: no retrain. Simulated +25% price shock: sell_price PSI ${R.drift_psi['Simulated price shock (+25%)'].sell_price} → retrain.`]
+ ];
+ $('pipe').innerHTML=S.map((s,i)=>`<div class="stage" data-i="${i}"><span class="n">${i+1}</span><div class="t">${s[0]}</div><div class="k">${s[1]}</div></div>`).join('');
+ document.querySelectorAll('.stage').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;const on=el.classList.contains('on');
+  document.querySelectorAll('.stage').forEach(x=>x.classList.remove('on'));const box=$('stagebox');
+  if(on){box.classList.remove('show');return}el.classList.add('on');box.innerHTML=S[i][2];box.classList.remove('show');void box.offsetWidth;box.classList.add('show');});
+}
 
-function bars(items,opts){const W=opts.w||520,H=opts.h||230,L=40,B=50,T=16;const mx=Math.max(...items.map(i=>i.v))*1.15;const bw=(W-L-10)/items.length*0.6;
- let s=`<svg viewBox="0 0 ${W} ${H}" width="100%">`;items.forEach((it,i)=>{const x=L+(i+0.2)*(W-L-10)/items.length,h=(H-T-B)*it.v/mx;
- s+=`<rect x="${x}" y="${H-B-h}" width="${bw}" height="${h}" rx="3" fill="${it.c||NAVY}"/><text x="${x+bw/2}" y="${H-B-h-6}" font-size="12" text-anchor="middle" font-weight="600">${it.t}</text>
- <text x="${x+bw/2}" y="${H-B+16}" font-size="11" text-anchor="middle" fill="#33415c">${it.l}</text>`+(it.l2?`<text x="${x+bw/2}" y="${H-B+30}" font-size="11" text-anchor="middle" fill="#33415c">${it.l2}</text>`:'')});return s+'</svg>'}
+/* ---------- charts ---------- */
+function forecastChart(f){
+ const W=760,H=270,L=42,Rr=14,T=14,B=34;
+ const hist=f.history, days=f.days, n=hist.length+days.length;
+ const ys=[...hist.map(d=>d.actual_sales),...days.map(d=>Math.max(d.high_90pct,d.actual_sales,d.forecast))];
+ const ymax=Math.max(5,Math.ceil(Math.max(...ys)*1.12));
+ const x=i=>L+(W-L-Rr)*i/(n-1), y=v=>T+(H-T-B)*(1-v/ymax);
+ let s='';
+ for(let k=0;k<=4;k++){const v=ymax*k/4;s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2738"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`}
+ const x0=x(hist.length-0.5);
+ s+=`<rect x="${x0}" y="${T}" width="${W-Rr-x0}" height="${H-T-B}" fill="rgba(45,212,191,.035)"/>`;
+ s+=`<line x1="${x0}" x2="${x0}" y1="${T}" y2="${H-B}" stroke="#2dd4bf" stroke-dasharray="3 4" opacity=".6"/><text x="${x0+6}" y="${T+11}" fill="#2dd4bf">forecast from ${f.as_of_date} →</text>`;
+ const di=i=>hist.length+i;
+ const band=days.map((d,i)=>`${x(di(i))},${y(d.high_90pct)}`).join(' ')+' '+days.slice().reverse().map((d,i)=>`${x(di(days.length-1-i))},${y(d.low_10pct)}`).join(' ');
+ s+=`<polygon points="${band}" fill="rgba(45,212,191,.22)"/>`;
+ const hp=hist.map((d,i)=>`${x(i)},${y(d.actual_sales)}`).join(' ');
+ s+=`<polyline points="${hp}" fill="none" stroke="#8696ad" stroke-width="1.6" class="draw"/>`;
+ const fp=[`${x(hist.length-1)},${y(hist[hist.length-1].actual_sales)}`,...days.map((d,i)=>`${x(di(i))},${y(d.forecast)}`)].join(' ');
+ s+=`<polyline points="${fp}" fill="none" stroke="#2dd4bf" stroke-width="2.4" class="draw" style="filter:drop-shadow(0 0 5px rgba(45,212,191,.6))"/>`;
+ days.forEach((d,i)=>{const inside=d.actual_sales>=d.low_10pct&&d.actual_sales<=d.high_90pct;
+  s+=`<circle cx="${x(di(i))}" cy="${y(d.actual_sales)}" r="4" fill="${inside?'#e6edf6':'#fb7185'}" stroke="#070b12" stroke-width="1.5"><title>${d.date}: sold ${d.actual_sales}, forecast ${d.forecast}</title></circle>`});
+ [0,7,14,hist.length].concat([hist.length+6]).forEach(i=>{const lab=i<hist.length?hist[i].date:days[i-hist.length].date;s+=`<text x="${x(i)}" y="${H-B+16}" text-anchor="middle">${lab.slice(5)}</text>`});
+ $('chart').innerHTML=s;
+}
 
-async function dash_(){const r=await (await fetch('/results')).json();window.dashDone=1;
- const ft=r.forecast_test,P=Object.fromEntries(Object.entries(r.policies).map(([k,v])=>[k=='Forecast + safety stock'?'Forecast-driven (s,S)':k,v])),names=Object.keys(P),cols=[GREY,NAVY,AMBER];
- const lg=ft['LightGBM (Optuna-tuned)'],nv=ft['Seasonal naive (baseline)'];const fd=P['Forecast-driven (s,S)'];
- let h=`<div class="row"><div class="card kpi"><div class="v">${(lg.WAPE*100).toFixed(1)}%</div><div class="l">forecast error (WAPE) vs ${(nv.WAPE*100).toFixed(1)}% baseline</div></div>
- <div class="card kpi"><div class="v">${fd.cost_vs_classic_pct}%</div><div class="l">inventory cost vs classic reorder rule</div></div>
- <div class="card kpi"><div class="v">${(fd.fill_rate*100).toFixed(1)}%</div><div class="l">of demand served (fill rate)</div></div>
- <div class="card kpi"><div class="v">${(r.calibration.coverage_test*100).toFixed(1)}%</div><div class="l">of real sales inside the 80% range</div></div></div>`;
- h+=`<div class="row"><div class="card"><h3>Forecast models on the untouched test window (WAPE, lower = better)</h3>${bars(Object.entries(ft).map(([k,v],i)=>({v:v.WAPE*100,t:(v.WAPE*100).toFixed(1)+'%',l:k.split(' (')[0],l2:k.includes('(')?'('+k.split(' (')[1]:'',c:[GREY,'#7c8db0',NAVY][i]})),{})}</div>
- <div class="card"><h3>Total inventory cost, 200 series &times; 84 days ($)</h3>${bars(names.map((n,i)=>({v:P[n].total_cost,t:'$'+Math.round(P[n].total_cost).toLocaleString(),l:n.split(' ')[0]+' '+(n.split(' ')[1]||''),l2:n.split(' ').slice(2).join(' '),c:cols[i]})),{})}</div></div>`;
- h+=`<div class="card"><h3>Ordering policies compared</h3><table><tr><th>Policy</th><th>Total cost</th><th>vs classic</th><th>Fill rate</th><th>Stock-out days</th><th>Avg units on shelf</th><th>State gap (pp)</th><th>SNAP gap (pp)</th></tr>`+
- names.map(n=>{const p=P[n];return `<tr class="${n.startsWith('Forecast')?'best':''}"><td>${n}</td><td>$${Math.round(p.total_cost).toLocaleString()}</td><td>${p.cost_vs_classic_pct}%</td><td>${(p.fill_rate*100).toFixed(1)}%</td><td>${(p.stockout_day_share*100).toFixed(1)}%</td><td>${p.avg_units_on_shelf}</td><td>${p.ethical_req_1_state_gap_pp} <span class="pill ${p.ethical_req_1_met?'ok':'warn'}">${p.ethical_req_1_met?'met':'not met'}</span></td><td>${p.ethical_req_2_snap_gap_pp} <span class="pill ${p.ethical_req_2_met?'ok':'warn'}">${p.ethical_req_2_met?'met':'not met'}</span></td></tr>`}).join('')+`</table>
- <div class="muted" style="margin-top:6px">Ethical requirement 1: fill-rate gap between states &le; 2 pp. Ethical requirement 2: SNAP-day fill rate &ge; non-SNAP &minus; 1 pp.</div></div>`;
- const fr=k=>names.map((n,i)=>({v:(k=='snap'?P[n].fill_rate_snap_day:k=='non'?P[n].fill_rate_non_snap_day:P[n].fill_rate_by_state[k])*100-90,t:((k=='snap'?P[n].fill_rate_snap_day:k=='non'?P[n].fill_rate_non_snap_day:P[n].fill_rate_by_state[k])*100).toFixed(1),l:'',c:cols[i]}));
- h+=`<div class="row">`+['CA','TX','WI','snap','non'].map(k=>`<div class="card" style="min-width:180px"><h3>${k=='snap'?'SNAP days':k=='non'?'Non-SNAP days':k}</h3>${bars(fr(k),{w:240,h:170})}</div>`).join('')+`</div><div class="muted" style="margin:-8px 0 14px 4px">Fill rate % by group (bars start at 90%); grey = classic, navy = forecast-driven, amber = Q-learning.</div>`;
- const D=r.drift_psi;h+=`<div class="card"><h3>Drift monitor: PSI vs training data (&gt; 0.25 = drift &rarr; retrain)</h3><table><tr><th>Scenario</th>${Object.keys(Object.values(D)[0]).map(f=>`<th>${f}</th>`).join('')}<th>Retrain?</th></tr>`+
- Object.entries(D).map(([w,v])=>`<tr><td>${w}</td>${Object.values(v).map(x=>`<td style="${x>0.25?'color:#c0392b;font-weight:700':x>0.1?'color:#b7791f':''}">${x}</td>`).join('')}<td>${r.retrain[w]?'<span class="pill warn">YES</span>':'<span class="pill ok">no</span>'}</td></tr>`).join('')+`</table></div>`;
- dash.innerHTML=h}
-init().then(()=>{if(location.search.includes("auto"))go();if(location.search.includes("dash"))tab(2)});
-</script></body></html>
+function project(days,onhand,onorder,order){
+ // stock at the start of each day; demand = forecast; orders placed today arrive at start of day index LEAD
+ let a=onhand,b=onhand;const A=[],Bv=[];let lostA=0,lostB=0,emptyA=-1;
+ days.forEach((d,i)=>{if(i===LEAD){a+=onorder;b+=onorder+order}
+  const dem=d.forecast;A.push(a);Bv.push(b);
+  const sa=Math.min(a,dem),sb=Math.min(b,dem);lostA+=dem-sa;lostB+=dem-sb;if(a-dem<=0&&emptyA<0)emptyA=i;a=Math.max(0,a-dem);b=Math.max(0,b-dem)});
+ return {A,B:Bv,lostA,lostB,emptyA,endA:a,endB:b};
+}
+function shelfChart(days,P){
+ const W=760,H=190,L=42,Rr=14,T=12,B=30,n=days.length;
+ const ymax=Math.max(10,Math.ceil(Math.max(...P.A,...P.B)*1.1));
+ const x=i=>L+(W-L-Rr)*(i+0.5)/n, y=v=>T+(H-T-B)*(1-v/ymax), bw=(W-L-Rr)/n*0.32;
+ let s='';
+ for(let k=0;k<=3;k++){const v=ymax*k/3;s+=`<line x1="${L}" x2="${W-Rr}" y1="${y(v)}" y2="${y(v)}" stroke="#1c2738"/><text x="${L-6}" y="${y(v)+3}" text-anchor="end">${Math.round(v)}</text>`}
+ days.forEach((d,i)=>{
+  const ha=P.A[i],hb=P.B[i];
+  if(ha<d.forecast) s+=`<rect x="${x(i)-bw-3}" y="${y(d.forecast)}" width="${bw}" height="${y(ha)-y(d.forecast)}" fill="rgba(251,113,133,.18)" stroke="rgba(251,113,133,.5)" stroke-dasharray="2 2"/>`;
+  s+=`<rect x="${x(i)-bw-3}" y="${y(ha)}" width="${bw}" height="${y(0)-y(ha)}" rx="3" fill="#fb7185" opacity=".85"><title>no order: ${Math.round(ha)} units at start of ${d.date}</title></rect>`;
+  s+=`<rect x="${x(i)+3}" y="${y(hb)}" width="${bw}" height="${y(0)-y(hb)}" rx="3" fill="#f5b942"><title>with advice: ${Math.round(hb)} units at start of ${d.date}</title></rect>`;
+  s+=`<text x="${x(i)}" y="${H-B+14}" text-anchor="middle">${d.date.slice(5)}</text>`;
+  if(i===LEAD) s+=`<text x="${x(i)}" y="${T+9}" text-anchor="middle" fill="#f5b942">▼ delivery</text>`;
+ });
+ $('shelf').innerHTML=s;
+}
+function gauge(d){
+ // horizontal ladder: stock position vs reorder point s vs order-up-to S
+ const W=330,L=8,Rr=8,top=26;
+ const S=d.reorder_point+d.eoq_batch, mx=Math.max(S,d.stock_position)*1.12||1;
+ const x=v=>L+(W-L-Rr)*v/mx;
+ let s=`<rect x="${L}" y="${top}" width="${W-L-Rr}" height="18" rx="9" fill="#111a29" stroke="#26344a"/>`;
+ s+=`<rect x="${L}" y="${top}" width="${x(d.reorder_point)-L}" height="18" rx="9" fill="rgba(251,113,133,.16)"/>`;
+ s+=`<rect x="${L}" y="${top+4}" width="${Math.max(2,x(d.stock_position)-L)}" height="10" rx="5" fill="#2dd4bf" style="transition:width .3s"/>`;
+ const mark=(v,c,lab,up)=>`<line x1="${x(v)}" x2="${x(v)}" y1="${top-6}" y2="${top+24}" stroke="${c}" stroke-width="2"/><text x="${Math.min(W-60,Math.max(L,x(v)-4))}" y="${up?top-10:top+38}" fill="${c}">${lab}</text>`;
+ s+=mark(d.reorder_point,'#fb7185',`s = ${Math.round(d.reorder_point)}`,true);
+ s+=mark(S,'#f5b942',`S = ${Math.round(S)}`,false);
+ s+=`<text x="${L}" y="${top+62}" fill="#2dd4bf">stock position ${d.stock_position}</text>`;
+ s+=`<text x="${L}" y="${top+80}" fill="#8696ad">order only when position ≤ s, then fill up to S</text>`;
+ s+=`<text x="${L}" y="${top+98}" fill="#8696ad">s = 3-day forecast + safety · S = s + EOQ batch</text>`;
+ $('gauge').innerHTML=s;
+}
+
+/* ---------- run ---------- */
+async function go(){
+ $('err').textContent='';
+ const body={store_id:$('store').value,item_id:$('item').value,on_hand:+$('onhand').value,on_order:+($('onorder').value||0),as_of_date:$('asof').value};
+ const q=`/forecast?store_id=${body.store_id}&item_id=${body.item_id}&as_of_date=${body.as_of_date}`;
+ const [o,f]=await Promise.all([timed('/recommend-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}),timed(q)]);
+ if(!o.r.ok||!f.r.ok){const e=(o.j&&o.j.detail)||(f.j&&f.j.detail)||'request failed';const m=typeof e==='string'?e:e.map(x=>x.msg).join('; ');
+  $('err').textContent=m;log(`POST /recommend-order ${o.r.status} · ${m}`,'bad');return}
+ const d=o.j, F=f.j;
+ const inside=F.days.filter(x=>x.actual_sales>=x.low_10pct&&x.actual_sales<=x.high_90pct).length;
+ log(`<span class="tl">GET /forecast</span> <span class="ok">200</span> · ${o.ms<1?'':''}${f.ms.toFixed(0)} ms → ${body.item_id} @ ${body.store_id}, 7 days from ${F.as_of_date}, ${inside}/7 real sales inside the 80% range`);
+ log(`<span class="hi">POST /recommend-order</span> <span class="ok">200</span> · ${o.ms.toFixed(0)} ms → on shelf ${body.on_hand}, on order ${body.on_order} ⇒ order <span class="hi">${d.recommended_order_units}</span> · Q-agent ${d.q_learning_agent_would_order}`);
+ forecastChart(F);
+ $('fc-tag').textContent=`${body.item_id} · ${body.store_id} · from ${F.as_of_date}`;
+ $('days').innerHTML=F.days.map(x=>{const ok=x.actual_sales>=x.low_10pct&&x.actual_sales<=x.high_90pct;
+  return `<div class="day ${ok?'':'out'}"><div class="d">${x.date.slice(5)}</div><div class="f">${fmt(x.forecast)}</div><div class="a">sold ${x.actual_sales}</div><span class="chip ${ok?'in':'outc'}">${ok?'in range':'outside'}</span></div>`}).join('');
+ const tot=F.days.reduce((a,x)=>a+x.forecast,0), real=F.days.reduce((a,x)=>a+x.actual_sales,0);
+ $('say1').innerHTML=`<b>Say this</b>The model expected about <b>${Math.round(tot)}</b> units this week. The store really sold <b>${real}</b>. ${inside} of 7 days landed inside the 80% range, and across the whole test set the range catches ${pct(R?R.calibration.coverage_test:0.79)} of days, close to the 80% it promises.`;
+ // decision
+ const el=$('order'); animateNum(el,d.recommended_order_units);
+ $('verdict').innerHTML=d.recommended_order_units?`Stock position <b>${d.stock_position}</b> is at or below the reorder point <b>${Math.round(d.reorder_point)}</b>, so order now.`:`Stock position <b>${d.stock_position}</b> is above the reorder point <b>${Math.round(d.reorder_point)}</b>, so no order today.`;
+ gauge(d);
+ $('ladder').innerHTML=[['forecast next 3 days',fmt(d.forecast_next_3_days)],['+ safety stock (z = 1.65)',fmt(d.safety_stock)],['= reorder point s',fmt(d.reorder_point)],['+ EOQ batch',fmt(d.eoq_batch)],['− stock position',d.stock_position],['= order',d.recommended_order_units]]
+  .map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
+ $('vs1').textContent=d.recommended_order_units+' units';$('vs2').textContent=d.q_learning_agent_would_order+' units';
+ // shap
+ const mx=Math.max(...d.top_forecast_drivers_shap.map(s=>Math.abs(s.effect_on_log_demand)),1e-6);
+ $('drivers').innerHTML=d.top_forecast_drivers_shap.map(s=>{const w=Math.abs(s.effect_on_log_demand)/mx*100,up=s.effect_on_log_demand>=0;
+  return `<span>${s.feature}<span style="color:var(--dim)"> = ${s.value}</span></span><div class="bar"><s style="width:${w}%;left:0;background:${up?'var(--sky)':'var(--coral)'}"></s></div><span style="color:${up?'var(--sky)':'var(--coral)'}">${up?'+':''}${s.effect_on_log_demand}</span>`}).join('');
+ // shelf
+ const P=project(F.days,body.on_hand,body.on_order,d.recommended_order_units);
+ shelfChart(F.days,P);
+ $('say2').innerHTML=`<b>Say this</b>`+(P.emptyA>=0?`Without an order the shelf runs empty on <b>${F.days[P.emptyA].date}</b> and we lose about <b>${Math.round(P.lostA)}</b> units of sales this week. `:`Even without an order the shelf lasts the week. `)
+  +(d.recommended_order_units?`With the advice the delivery lands on day 3 and lost sales drop to about <b>${Math.round(P.lostB)}</b>.`:`The rule says don't order yet, which saves holding cost.`);
+ lastRun=d;
+}
+function animateNum(el,to){const from=+(el.dataset.v||0);const t0=performance.now();el.dataset.v=to;
+ const step=t=>{const k=Math.min(1,(t-t0)/280),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+/* ---------- results ---------- */
+function hbars(rows,mx,color,fmtv){return rows.map(r=>`<div class="hbar"><span>${r[0]}</span><div class="bar"><s style="width:${r[1]/mx*100}%;background:${r[2]||color}"></s></div><span style="text-align:right">${fmtv(r[1])}</span></div>`).join('')}
+function results(){
+ const fc=R.forecast_test, p=R.policies;
+ const m=[['Seasonal naive',fc['Seasonal naive (baseline)'].WAPE,'#56657c'],['Ridge regression',fc['Ridge regression'].WAPE,'#60a5fa'],['LightGBM (tuned)',fc['LightGBM (Optuna-tuned)'].WAPE,'#2dd4bf']];
+ const lg=fc['LightGBM (Optuna-tuned)'];
+ $('r-model').innerHTML=hbars(m,0.4,null,v=>pct(v))+`<div class="kv" style="margin-top:10px"><span>LightGBM MAE / RMSE / R²</span><span>${fmt(lg.MAE,2)} / ${fmt(lg.RMSE,2)} / ${fmt(lg.R2,3)}</span><span>NFR-1 threshold (0.9 × baseline)</span><span>${pct(R.nfr1.threshold)} → <span class="pill ${R.nfr1.met?'g':'r'}">${R.nfr1.met?'met':'not met'}</span></span><span>Optuna val MAE, default → tuned</span><span>${fmt(R.optuna.default_val_MAE,3)} → ${fmt(R.optuna.best_val_MAE,3)}</span></div>`;
+ $('say-m').innerHTML=`<b>Say this</b>WAPE is the share of units we get wrong. The naive "same as last week" guess is off by ${pct(m[0][1])}. Our model is off by ${pct(m[2][1])}, about ${Math.round((1-m[2][1]/m[0][1])*100)}% fewer wrong units.`;
+ const names={'Classic (s,S) rule':'Classic (s,S)','Forecast + safety stock':'Forecast-driven (s,S)','Q-learning agent':'Q-learning'};
+ const keys=Object.keys(p); const best=keys.reduce((a,k)=>p[k].total_cost<p[a].total_cost?k:a,keys[0]);
+ $('r-policy').innerHTML=`<table><tr><th>policy</th><th>total cost $</th><th>vs classic</th><th>fill rate</th><th>stock-out days</th><th>orders</th></tr>`+
+  keys.map(k=>`<tr class="${k===best?'best':''}"><td>${names[k]||k}</td><td>${fmt(p[k].total_cost,0)}</td><td>${p[k].cost_vs_classic_pct>0?'+':''}${p[k].cost_vs_classic_pct}%</td><td>${pct(p[k].fill_rate)}</td><td>${pct(p[k].stockout_day_share)}</td><td>${fmt(p[k].orders_placed,0)}</td></tr>`).join('')+`</table>`+
+  `<div style="margin-top:10px">`+hbars(keys.map((k,i)=>[names[k],p[k].total_cost,['#56657c','#f5b942','#a78bfa'][i]]),Math.max(...keys.map(k=>p[k].total_cost))*1.05,null,v=>'$'+fmt(v/1000,1)+'k')+`</div>`;
+ const fd=p['Forecast + safety stock'],ql=p['Q-learning agent'];
+ $('say-p').innerHTML=`<b>Say this</b>Same stores, same 84 days, same simulator. Using the forecast cuts total cost ${Math.abs(fd.cost_vs_classic_pct)}% and raises fill rate to ${pct(fd.fill_rate)}. Q-learning saves ${Math.abs(ql.cost_vs_classic_pct)}% by keeping less stock, but its stock-out days rise to ${pct(ql.stockout_day_share)}. So the forecast-driven rule is my recommendation, and Q-learning is the experiment.`;
+ // fairness
+ const st=['CA','TX','WI'];
+ $('r-fair').innerHTML=keys.map((k,i)=>`<div style="font:11.5px var(--mono);color:var(--mute);margin-top:${i?10:0}px">${names[k]} · state gap ${p[k].ethical_req_1_state_gap_pp} pp <span class="pill ${p[k].ethical_req_1_met?'g':'r'}">${p[k].ethical_req_1_met?'E1 met':'E1 fail'}</span></div>`+
+  hbars(st.map(s=>[s,p[k].fill_rate_by_state[s]-0.94]),0.06,['#56657c','#f5b942','#a78bfa'][i],v=>pct(v+0.94))).join('')+`<div style="font-size:11.5px;color:var(--mute);margin-top:6px">Axis starts at 94%. E1: gap between states ≤ 2 pp. SNAP-day gap for forecast-driven: ${fd.ethical_req_2_snap_gap_pp} pp.</div>`;
+ // drift
+ const sc=Object.keys(R.drift_psi), feats=['rmean_28','rmean_7','lag_7','sell_price','sales'];
+ const cls=v=>v<0.1?'s':v<=0.25?'w':'x';
+ $('r-drift').innerHTML=`<table class="psi"><tr><th>feature</th>${sc.map(s=>`<th>${s.split(' (')[0].replace('Simulated ','').replace(' spring 2016','')}</th>`).join('')}</tr>`+
+  feats.map(f=>`<tr><td>${f}</td>${sc.map(s=>`<td class="${cls(R.drift_psi[s][f])}">${R.drift_psi[s][f].toFixed(3)}</td>`).join('')}</tr>`).join('')+
+  `<tr><td>retrain?</td>${sc.map(s=>`<td>${R.retrain[s]?'<span class="pill r">yes</span>':'<span class="pill g">no</span>'}</td>`).join('')}</tr></table><div style="font-size:11.5px;color:var(--mute);margin-top:6px">Green &lt; 0.10 stable · amber 0.10–0.25 watch · coral &gt; 0.25 drift → retrain.</div>`;
+ // rl curve
+ const c=R.rl_curve,W=360,H=150,L=40,T=10,B=22,mx=Math.max(...c),mn=Math.min(...c);
+ const x=i=>L+(W-L-8)*i/(c.length-1),y=v=>T+(H-T-B)*(1-(v-mn*0.9)/(mx-mn*0.9));
+ $('r-rl').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" x2="${W-8}" y1="${H-B}" y2="${H-B}" stroke="#1c2738"/>
+  <polyline points="${c.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#a78bfa" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(167,139,250,.6))"/>
+  <text x="${L-4}" y="${y(mx)+4}" text-anchor="end">${Math.round(mx/1000)}k</text><text x="${L-4}" y="${y(c[c.length-1])+4}" text-anchor="end">${Math.round(c[c.length-1]/1000)}k</text>
+  <text x="${L}" y="${H-6}">episode 1</text><text x="${W-8}" y="${H-6}" text-anchor="end">episode ${c.length}</text></svg>
+  <div style="font-size:12px;color:#c7d2e2">Cost per training episode falls from <b>${fmt(c[0],0)}</b> to <b>${fmt(c[c.length-1],0)}</b> as the agent learns. It was trained on the validation window only and tested on the unseen test window.</div>`;
+ // shap global
+ const sh=Object.entries(R.shap_mean_abs).slice(0,8);
+ $('r-shap').innerHTML=hbars(sh.map(e=>[e[0],e[1]]),sh[0][1]*1.05,'#60a5fa',v=>v.toFixed(3))+`<div style="font-size:11.5px;color:var(--mute)">The 28-day average dominates: recent normal demand is the best guide.</div>`;
+ // q policy
+ const qp=R.q_policy;
+ $('r-q').innerHTML=`<table><tr><th>stock position ÷ 3-day forecast</th><th>agent orders</th></tr>`+qp.states.map((s,i)=>{const a=qp.greedy_action_per_state[i];return `<tr><td>${s.replace('IP/cover ','')}</td><td style="color:${a?'var(--violet)':'var(--dim)'}">${a?a+' days of forecast':'nothing'}</td></tr>`}).join('')+`</table><div style="font-size:11.5px;color:var(--mute);margin-top:6px">It learned the same idea as the (s,S) rule on its own: order when stock covers less than the next 3 days of forecast, otherwise wait.</div>`;
+ const dv=R.data_version,a=R.assumptions;
+ $('r-card').innerHTML=`<div class="kv"><span>data version</span><span>${dv.version} · ${dv.sha256_16}</span><span>rows / series</span><span>${fmt(dv.rows,0)} / ${dv.series}</span><span>train rows</span><span>${fmt(R.rows.train,0)}</span><span>validation rows</span><span>${fmt(R.rows.validation,0)}</span><span>test rows</span><span>${fmt(R.rows.test,0)}</span><span>test window</span><span>${R.windows.test}</span><span>lead time</span><span>${a.lead_time_days} days</span><span>holding cost</span><span>${a.holding_cost}</span><span>lost sale cost</span><span>${a.lost_sale_cost}</span><span>order cost</span><span>${a.order_cost}</span></div>`;
+ // KPI strip + scoreboard + counters
+ $('kpis').innerHTML=[[pct(lg.WAPE),'forecast error (WAPE)',`naive baseline ${pct(m[0][1])}`,'var(--teal)'],[fd.cost_vs_classic_pct+'%','cost vs classic rule',`$${fmt(fd.total_cost,0)} vs $${fmt(p['Classic (s,S) rule'].total_cost,0)}`,'var(--amber)'],
+  [pct(fd.fill_rate),'fill rate (forecast-driven)',`stock-out days ${pct(fd.stockout_day_share)}`,'var(--green)'],[pct(R.calibration.coverage_test),'80% range really covers','well calibrated','var(--violet)']]
+  .map(k=>`<div class="kpi"><div class="v" style="color:${k[3]}">${k[0]}</div><div class="l">${k[1]}</div><div class="p">${k[2]}</div></div>`).join('');
+ $('score').innerHTML=`<div class="kv">${keys.map((k,i)=>`<span style="color:${['#8696ad','#f5b942','#a78bfa'][i]}">${names[k]}</span><span>$${fmt(p[k].total_cost/1000,1)}k · ${pct(p[k].fill_rate)}</span>`).join('')}</div><div style="font-size:11.5px;color:var(--mute);margin-top:8px">total cost · fill rate, 200 series</div>`;
+ $('counters').innerHTML=`series <b>${dv.series}</b> · stores <b>10</b> · test days <b>84</b> · WAPE <b>${pct(lg.WAPE)}</b> · cost <b>${fd.cost_vs_classic_pct}%</b>`;
+ buildPipe();
+}
+
+/* ---------- start ---------- */
+async function init(){
+ const h=await timed('/health');
+ if(h.r.ok){$('live-ind').classList.remove('off');$('live-txt').textContent=`API live · ${h.ms.toFixed(0)} ms`;log(`<span class="tl">GET /health</span> <span class="ok">200</span> · ${h.ms.toFixed(0)} ms → ${h.j.series} series, ${h.j.model_features} model features`)}
+ else{log('GET /health failed','bad')}
+ const it=(await timed('/items')).j;
+ $('store').innerHTML=it.stores.map(s=>`<option${s==='CA_3'?' selected':''}>${s}</option>`).join('');
+ $('item').innerHTML=it.items.map(s=>`<option${s==='FOODS_3_090'?' selected':''}>${s}</option>`).join('');
+ $('asof').min=it.replay_dates[0];$('asof').max=it.replay_dates[1];$('asof').value='2016-04-01';
+ $('rng').textContent=`${it.replay_dates[0].slice(5)} → ${it.replay_dates[1].slice(5)}`;
+ const rr=await timed('/results');R=rr.j;log(`<span class="tl">GET /results</span> <span class="ok">200</span> · ${rr.ms.toFixed(0)} ms → read forecast, inventory and drift reports`);
+ results();
+ await go();
+ if(location.search.includes('dash'))location.hash='results';
+}
+let deb;
+$('onhand').oninput=()=>{$('ohv').textContent=$('onhand').value;clearTimeout(deb);deb=setTimeout(go,220)};
+['store','item','asof'].forEach(id=>$(id).onchange=go);
+$('onorder').onchange=go;
+$('go').onclick=go;
+init().catch(e=>{log('start-up failed: '+e,'bad')});
+</script>
+</body></html>
