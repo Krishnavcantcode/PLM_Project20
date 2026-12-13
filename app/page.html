@@ -46,7 +46,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);
  background:inherit;border-top:1px solid var(--line);border-right:1px solid var(--line);z-index:2}
 .stage:last-child::after{display:none}
 .stagebox{margin-top:8px;padding:10px 14px;border:1px solid var(--line);border-left:3px solid var(--teal);border-radius:8px;background:var(--panel);
- font-size:13px;color:#c7d2e2;display:none}
+ font:12.5px var(--mono);color:#c7d2e2;display:none}
 .stagebox.show{display:block;animation:fade .2s ease-out}
 .stagebox b{color:var(--ink)}
 @keyframes fade{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
@@ -85,7 +85,7 @@ svg text:not([fill]){fill:var(--mute)}
 .legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
 .draw{stroke-dasharray:2000;stroke-dashoffset:2000;animation:draw .7s cubic-bezier(.2,.8,.2,1) forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.say{margin:10px 14px 14px;padding:9px 12px;border-radius:8px;background:rgba(245,185,66,.07);border:1px dashed rgba(245,185,66,.35);
+.say{display:none;margin:10px 14px 14px;padding:9px 12px;border-radius:8px;background:rgba(245,185,66,.07);border:1px dashed rgba(245,185,66,.35);
  font-size:13px;color:#f3dca8}
 .say>b:first-child{color:var(--amber);font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.6px;margin-right:6px}
 .say b{color:#fff3d6}
@@ -98,11 +98,12 @@ svg text:not([fill]){fill:var(--mute)}
 .chip{display:inline-block;padding:1px 6px;border-radius:5px;font:10.5px var(--mono)}
 .chip.in{background:rgba(74,222,128,.12);color:var(--green)}
 .chip.outc{background:rgba(251,113,133,.14);color:var(--coral)}
+body.notes .say{display:block}
 /* decision */
 .big{display:flex;align-items:baseline;gap:8px}
 .big .v{font:700 46px/1 var(--mono);color:var(--amber);text-shadow:0 0 24px rgba(245,185,66,.25)}
 .big .u{color:var(--mute);font-size:13px}
-.verdict{font-size:13px;color:#c7d2e2;margin:6px 0 10px}
+.verdict{font:12.5px var(--mono);color:var(--mute);margin:6px 0 10px}
 .gauge{display:flex;gap:12px;align-items:stretch}
 .vs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .vs .c{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel2)}
@@ -166,11 +167,6 @@ tr.best td:first-child::before{content:"★ ";}
     <button class="run" id="go">Run the model ▸</button>
     <div class="err" id="err"></div>
    </div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>The brief</div><div class="pb brief">
-    A store manager has <b>20 units</b> of a food item on the shelf. A delivery takes <b>2 days</b>.
-    Order too little and the shelf goes empty (lost sales). Order too much and money sits in the back room (holding cost).
-    <br><br>This screen <b>forecasts demand</b> for the next 7 days, then turns that forecast into <b>one order number</b> with a reason, and compares it with a <b>Q-learning agent</b>.
-   </div></div>
    <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Scoreboard · 84 test days</div><div class="pb" id="score">…</div></div>
   </div>
 
@@ -183,7 +179,7 @@ tr.best td:first-child::before{content:"★ ";}
     <div class="days" id="days"></div>
     <div class="say" id="say1"><b>Say this</b>…</div>
    </div>
-   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Shelf projection · next 7 days<span class="tag">uses the forecast above · order arrives on day 3 (lead time 2)</span></div>
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Shelf projection · next 7 days<span class="tag">lead time 2 days</span></div>
     <div class="pb" style="padding-bottom:4px"><svg id="shelf" viewBox="0 0 760 190"></svg></div>
     <div class="legend"><span><i style="background:var(--coral)"></i>if we do NOT order</span><span><i style="background:var(--amber)"></i>if we follow the advice</span><span><i style="background:rgba(251,113,133,.25);height:9px"></i>empty shelf = lost sales</span></div>
     <div class="say" id="say2"><b>Say this</b>…</div>
@@ -195,7 +191,7 @@ tr.best td:first-child::before{content:"★ ";}
    <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Decision<span class="tag">forecast-driven (s,S) + EOQ</span></div><div class="pb">
     <div class="big"><span class="v" id="order">–</span><span class="u">units to order today</span></div>
     <div class="verdict" id="verdict"></div>
-    <div class="gauge"><svg id="gauge" viewBox="0 0 330 150"></svg></div>
+    <div class="gauge"><svg id="gauge" viewBox="0 0 330 96"></svg></div>
     <div class="kv" id="ladder" style="margin-top:8px"></div>
     <div class="vs">
      <div class="c"><div class="l">rule-based (s,S) advice</div><div class="x" id="vs1" style="color:var(--amber)">–</div></div>
@@ -204,32 +200,32 @@ tr.best td:first-child::before{content:"★ ";}
    </div></div>
    <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>Why this forecast · SHAP<span class="tag">top 4, day 1</span></div><div class="pb">
     <div class="drv" id="drivers"></div>
-    <div style="font-size:11.5px;color:var(--mute);margin-top:8px">Blue pushes demand up, coral pushes it down. Effect is on log-demand.</div>
+    
    </div></div>
   </div>
  </div>
 
  <div class="bottom">
-  <div class="panel"><div class="ph"><i style="background:var(--green)"></i>Event log<span class="tag">real calls to this API, timed in your browser</span></div><div class="log" id="log"></div></div>
+  <div class="panel"><div class="ph"><i style="background:var(--green)"></i>Event log<span class="tag">live API calls</span></div><div class="log" id="log"></div></div>
   <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Headline numbers</div><div class="kpis" id="kpis"></div></div>
  </div>
 
  <!-- RESULTS -->
  <div id="results">
-  <h2 class="sec">Results · every number below is read live from reports/*.json</h2>
-  <p class="secsub">Test window 29 Feb – 22 May 2016 (84 days), 200 item-store series, never seen during training or tuning.</p>
+  <h2 class="sec">Results</h2>
+  <p class="secsub mono">test window 2016-02-29 → 2016-05-22 · 84 days · 200 series · unseen in training</p>
   <div class="rgrid">
    <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Forecast race · test WAPE (lower is better)</div><div class="pb" id="r-model"></div><div class="say" id="say-m"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Ordering policy race · same 200 series × 84 days</div><div class="pb" id="r-policy"></div><div class="say" id="say-p"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--amber)"></i>Ordering policy race</div><div class="pb" id="r-policy"></div><div class="say" id="say-p"></div></div>
   </div>
   <div class="rgrid3">
    <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Fairness · fill rate by state</div><div class="pb" id="r-fair"></div></div>
    <div class="panel"><div class="ph"><i style="background:var(--coral)"></i>Drift monitor · PSI</div><div class="pb" id="r-drift"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Q-learning · training cost per episode</div><div class="pb" id="r-rl"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Q-learning · training cost</div><div class="pb" id="r-rl"></div></div>
   </div>
   <div class="rgrid3">
-   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>What the model looks at · mean |SHAP|</div><div class="pb" id="r-shap"></div></div>
-   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Learned Q-policy · what the agent does</div><div class="pb" id="r-q"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--sky)"></i>Feature importance · mean |SHAP|</div><div class="pb" id="r-shap"></div></div>
+   <div class="panel"><div class="ph"><i style="background:var(--violet)"></i>Learned Q-policy</div><div class="pb" id="r-q"></div></div>
    <div class="panel"><div class="ph"><i style="background:var(--teal)"></i>Data &amp; model card</div><div class="pb" id="r-card"></div></div>
   </div>
  </div>
@@ -253,13 +249,13 @@ function buildPipe(){
  const p=R.policies, fc=R.forecast_test, dv=R.data_version;
  const best=p['Forecast + safety stock'];
  const S=[
-  ['Problem','cut cost, keep fill ≥ 98%',`<b>Problem:</b> stores lose money two ways: empty shelves (lost sales) and too much stock (holding cost). Goal: cut total cost while keeping fill rate ≥ 98% and staying fair across states and SNAP days.`],
-  ['Data',`${fmt(dv.rows,0)} rows`,`<b>Data:</b> real Walmart M5 sales. ${dv.items} items × 10 stores = ${dv.series} series, ${dv.first_date} → ${dv.last_date}. Version ${dv.version}, fingerprint <span class="mono">${dv.sha256_16}</span>. Stock-out days flagged as censored demand, not treated as zero demand.`],
-  ['Features',`${R.features_selected.length} kept, ${R.features_dropped.length} dropped`,`<b>Features:</b> only information known 7+ days ahead (lags 7–28, rolling means, weekday, price). Mutual information + LightGBM gain dropped <span class="mono">${R.features_dropped.join(', ')}</span>.`],
-  ['Model',`WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)}`,`<b>Model:</b> LightGBM with Tweedie loss, tuned by Optuna (${R.optuna.n_trials} trials, ${R.optuna.sampler}). Test WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)} vs ${pct(fc['Seasonal naive (baseline)'].WAPE)} for the naive baseline. Requirement NFR-1 (≤ ${pct(R.nfr1.threshold)}) ${R.nfr1.met?'met':'not met'}.`],
-  ['Policy',`cost ${best.cost_vs_classic_pct}%`,`<b>Policy:</b> the forecast feeds a (s,S) reorder rule with safety stock and an EOQ batch. Compared against a classic (s,S) rule and a Q-learning agent on the same simulator: ${fmt(best.total_cost,0)} vs ${fmt(p['Classic (s,S) rule'].total_cost,0)} dollars.`],
-  ['Deploy','FastAPI · batch scoring',`<b>Deploy:</b> nightly batch scoring stores forecasts, P10/P90 and SHAP. This FastAPI service serves them with Pydantic input checks. GitHub Actions runs the tests and a quality gate on every push.`],
-  ['Monitor','PSI drift + retrain rule',`<b>Monitor:</b> PSI per feature. Above 0.25 on a top feature means retrain. Normal and holiday periods: no retrain. Simulated +25% price shock: sell_price PSI ${R.drift_psi['Simulated price shock (+25%)'].sell_price} → retrain.`]
+  ['Problem','cut cost, keep fill ≥ 98%','Cut stock cost · fill rate ≥ 98% · fair across states and SNAP days'],
+  ['Data',`${fmt(dv.rows,0)} rows`,`Walmart M5 · ${dv.series} series · ${dv.first_date} → ${dv.last_date} · ${dv.version} · <span class="mono">${dv.sha256_16}</span>`],
+  ['Features',`${R.features_selected.length} kept, ${R.features_dropped.length} dropped`,`lags 7–28 · rolling means · weekday · price · dropped: ${R.features_dropped.join(', ')}`],
+  ['Model',`WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)}`,`LightGBM Tweedie · Optuna ${R.optuna.n_trials} trials · WAPE ${pct(fc['LightGBM (Optuna-tuned)'].WAPE)} vs naive ${pct(fc['Seasonal naive (baseline)'].WAPE)}`],
+  ['Policy',`cost ${best.cost_vs_classic_pct}%`,`(s,S) + safety stock + EOQ · $${fmt(best.total_cost,0)} vs $${fmt(p['Classic (s,S) rule'].total_cost,0)} classic`],
+  ['Deploy','FastAPI · batch scoring','batch scoring → FastAPI · Pydantic checks · GitHub Actions tests'],
+  ['Monitor','PSI drift + retrain rule',`PSI > 0.25 → retrain · price shock ${R.drift_psi['Simulated price shock (+25%)'].sell_price} → retrain`]
  ];
  $('pipe').innerHTML=S.map((s,i)=>`<div class="stage" data-i="${i}"><span class="n">${i+1}</span><div class="t">${s[0]}</div><div class="k">${s[1]}</div></div>`).join('');
  document.querySelectorAll('.stage').forEach(el=>el.onclick=()=>{const i=+el.dataset.i;const on=el.classList.contains('on');
@@ -328,8 +324,7 @@ function gauge(d){
  s+=mark(d.reorder_point,'#fb7185',`s = ${Math.round(d.reorder_point)}`,true);
  s+=mark(S,'#f5b942',`S = ${Math.round(S)}`,false);
  s+=`<text x="${L}" y="${top+62}" fill="#2dd4bf">stock position ${d.stock_position}</text>`;
- s+=`<text x="${L}" y="${top+80}" fill="#8696ad">order only when position ≤ s, then fill up to S</text>`;
- s+=`<text x="${L}" y="${top+98}" fill="#8696ad">s = 3-day forecast + safety · S = s + EOQ batch</text>`;
+ 
  $('gauge').innerHTML=s;
 }
 
@@ -353,7 +348,7 @@ async function go(){
  $('say1').innerHTML=`<b>Say this</b>The model expected about <b>${Math.round(tot)}</b> units this week. The store really sold <b>${real}</b>. ${inside} of 7 days landed inside the 80% range, and across the whole test set the range catches ${pct(R?R.calibration.coverage_test:0.79)} of days, close to the 80% it promises.`;
  // decision
  const el=$('order'); animateNum(el,d.recommended_order_units);
- $('verdict').innerHTML=d.recommended_order_units?`Stock position <b>${d.stock_position}</b> is at or below the reorder point <b>${Math.round(d.reorder_point)}</b>, so order now.`:`Stock position <b>${d.stock_position}</b> is above the reorder point <b>${Math.round(d.reorder_point)}</b>, so no order today.`;
+ $('verdict').innerHTML=d.recommended_order_units?`stock ${d.stock_position} ≤ reorder point ${Math.round(d.reorder_point)} → order`:`stock ${d.stock_position} > reorder point ${Math.round(d.reorder_point)} → wait`;
  gauge(d);
  $('ladder').innerHTML=[['forecast next 3 days',fmt(d.forecast_next_3_days)],['+ safety stock (z = 1.65)',fmt(d.safety_stock)],['= reorder point s',fmt(d.reorder_point)],['+ EOQ batch',fmt(d.eoq_batch)],['− stock position',d.stock_position],['= order',d.recommended_order_units]]
   .map(r=>`<span>${r[0]}</span><span>${r[1]}</span>`).join('');
@@ -390,34 +385,33 @@ function results(){
  // fairness
  const st=['CA','TX','WI'];
  $('r-fair').innerHTML=keys.map((k,i)=>`<div style="font:11.5px var(--mono);color:var(--mute);margin-top:${i?10:0}px">${names[k]} · state gap ${p[k].ethical_req_1_state_gap_pp} pp <span class="pill ${p[k].ethical_req_1_met?'g':'r'}">${p[k].ethical_req_1_met?'E1 met':'E1 fail'}</span></div>`+
-  hbars(st.map(s=>[s,p[k].fill_rate_by_state[s]-0.94]),0.06,['#56657c','#f5b942','#a78bfa'][i],v=>pct(v+0.94))).join('')+`<div style="font-size:11.5px;color:var(--mute);margin-top:6px">Axis starts at 94%. E1: gap between states ≤ 2 pp. SNAP-day gap for forecast-driven: ${fd.ethical_req_2_snap_gap_pp} pp.</div>`;
+  hbars(st.map(s=>[s,p[k].fill_rate_by_state[s]-0.94]),0.06,['#56657c','#f5b942','#a78bfa'][i],v=>pct(v+0.94))).join('');
  // drift
  const sc=Object.keys(R.drift_psi), feats=['rmean_28','rmean_7','lag_7','sell_price','sales'];
  const cls=v=>v<0.1?'s':v<=0.25?'w':'x';
  $('r-drift').innerHTML=`<table class="psi"><tr><th>feature</th>${sc.map(s=>`<th>${s.split(' (')[0].replace('Simulated ','').replace(' spring 2016','')}</th>`).join('')}</tr>`+
   feats.map(f=>`<tr><td>${f}</td>${sc.map(s=>`<td class="${cls(R.drift_psi[s][f])}">${R.drift_psi[s][f].toFixed(3)}</td>`).join('')}</tr>`).join('')+
-  `<tr><td>retrain?</td>${sc.map(s=>`<td>${R.retrain[s]?'<span class="pill r">yes</span>':'<span class="pill g">no</span>'}</td>`).join('')}</tr></table><div style="font-size:11.5px;color:var(--mute);margin-top:6px">Green &lt; 0.10 stable · amber 0.10–0.25 watch · coral &gt; 0.25 drift → retrain.</div>`;
+  `<tr><td>retrain?</td>${sc.map(s=>`<td>${R.retrain[s]?'<span class="pill r">yes</span>':'<span class="pill g">no</span>'}</td>`).join('')}</tr></table><div style="font:11px var(--mono);color:var(--dim);margin-top:6px">&lt;0.10 stable · 0.10–0.25 watch · &gt;0.25 retrain</div>`;
  // rl curve
  const c=R.rl_curve,W=360,H=150,L=40,T=10,B=22,mx=Math.max(...c),mn=Math.min(...c);
  const x=i=>L+(W-L-8)*i/(c.length-1),y=v=>T+(H-T-B)*(1-(v-mn*0.9)/(mx-mn*0.9));
  $('r-rl').innerHTML=`<svg viewBox="0 0 ${W} ${H}"><line x1="${L}" x2="${W-8}" y1="${H-B}" y2="${H-B}" stroke="#1c2738"/>
   <polyline points="${c.map((v,i)=>`${x(i)},${y(v)}`).join(' ')}" fill="none" stroke="#a78bfa" stroke-width="2" style="filter:drop-shadow(0 0 4px rgba(167,139,250,.6))"/>
   <text x="${L-4}" y="${y(mx)+4}" text-anchor="end">${Math.round(mx/1000)}k</text><text x="${L-4}" y="${y(c[c.length-1])+4}" text-anchor="end">${Math.round(c[c.length-1]/1000)}k</text>
-  <text x="${L}" y="${H-6}">episode 1</text><text x="${W-8}" y="${H-6}" text-anchor="end">episode ${c.length}</text></svg>
-  <div style="font-size:12px;color:#c7d2e2">Cost per training episode falls from <b>${fmt(c[0],0)}</b> to <b>${fmt(c[c.length-1],0)}</b> as the agent learns. It was trained on the validation window only and tested on the unseen test window.</div>`;
+  <text x="${L}" y="${H-6}">episode 1</text><text x="${W-8}" y="${H-6}" text-anchor="end">episode ${c.length}</text></svg>`;
  // shap global
  const sh=Object.entries(R.shap_mean_abs).slice(0,8);
- $('r-shap').innerHTML=hbars(sh.map(e=>[e[0],e[1]]),sh[0][1]*1.05,'#60a5fa',v=>v.toFixed(3))+`<div style="font-size:11.5px;color:var(--mute)">The 28-day average dominates: recent normal demand is the best guide.</div>`;
+ $('r-shap').innerHTML=hbars(sh.map(e=>[e[0],e[1]]),sh[0][1]*1.05,'#60a5fa',v=>v.toFixed(3));
  // q policy
  const qp=R.q_policy;
- $('r-q').innerHTML=`<table><tr><th>stock position ÷ 3-day forecast</th><th>agent orders</th></tr>`+qp.states.map((s,i)=>{const a=qp.greedy_action_per_state[i];return `<tr><td>${s.replace('IP/cover ','')}</td><td style="color:${a?'var(--violet)':'var(--dim)'}">${a?a+' days of forecast':'nothing'}</td></tr>`}).join('')+`</table><div style="font-size:11.5px;color:var(--mute);margin-top:6px">It learned the same idea as the (s,S) rule on its own: order when stock covers less than the next 3 days of forecast, otherwise wait.</div>`;
+ $('r-q').innerHTML=`<table><tr><th>stock position ÷ 3-day forecast</th><th>agent orders</th></tr>`+qp.states.map((s,i)=>{const a=qp.greedy_action_per_state[i];return `<tr><td>${s.replace('IP/cover ','')}</td><td style="color:${a?'var(--violet)':'var(--dim)'}">${a?a+' days of forecast':'nothing'}</td></tr>`}).join('')+`</table>`;
  const dv=R.data_version,a=R.assumptions;
  $('r-card').innerHTML=`<div class="kv"><span>data version</span><span>${dv.version} · ${dv.sha256_16}</span><span>rows / series</span><span>${fmt(dv.rows,0)} / ${dv.series}</span><span>train rows</span><span>${fmt(R.rows.train,0)}</span><span>validation rows</span><span>${fmt(R.rows.validation,0)}</span><span>test rows</span><span>${fmt(R.rows.test,0)}</span><span>test window</span><span>${R.windows.test}</span><span>lead time</span><span>${a.lead_time_days} days</span><span>holding cost</span><span>${a.holding_cost}</span><span>lost sale cost</span><span>${a.lost_sale_cost}</span><span>order cost</span><span>${a.order_cost}</span></div>`;
  // KPI strip + scoreboard + counters
  $('kpis').innerHTML=[[pct(lg.WAPE),'forecast error (WAPE)',`naive baseline ${pct(m[0][1])}`,'var(--teal)'],[fd.cost_vs_classic_pct+'%','cost vs classic rule',`$${fmt(fd.total_cost,0)} vs $${fmt(p['Classic (s,S) rule'].total_cost,0)}`,'var(--amber)'],
   [pct(fd.fill_rate),'fill rate (forecast-driven)',`stock-out days ${pct(fd.stockout_day_share)}`,'var(--green)'],[pct(R.calibration.coverage_test),'80% range really covers','well calibrated','var(--violet)']]
   .map(k=>`<div class="kpi"><div class="v" style="color:${k[3]}">${k[0]}</div><div class="l">${k[1]}</div><div class="p">${k[2]}</div></div>`).join('');
- $('score').innerHTML=`<div class="kv">${keys.map((k,i)=>`<span style="color:${['#8696ad','#f5b942','#a78bfa'][i]}">${names[k]}</span><span>$${fmt(p[k].total_cost/1000,1)}k · ${pct(p[k].fill_rate)}</span>`).join('')}</div><div style="font-size:11.5px;color:var(--mute);margin-top:8px">total cost · fill rate, 200 series</div>`;
+ $('score').innerHTML=`<div class="kv">${keys.map((k,i)=>`<span style="color:${['#8696ad','#f5b942','#a78bfa'][i]}">${names[k]}</span><span>$${fmt(p[k].total_cost/1000,1)}k · ${pct(p[k].fill_rate)}</span>`).join('')}</div>`;
  $('counters').innerHTML=`series <b>${dv.series}</b> · stores <b>10</b> · test days <b>84</b> · WAPE <b>${pct(lg.WAPE)}</b> · cost <b>${fd.cost_vs_classic_pct}%</b>`;
  buildPipe();
 }
@@ -442,6 +436,7 @@ $('onhand').oninput=()=>{$('ohv').textContent=$('onhand').value;clearTimeout(deb
 ['store','item','asof'].forEach(id=>$(id).onchange=go);
 $('onorder').onchange=go;
 $('go').onclick=go;
+document.addEventListener('keydown',e=>{if((e.key==='n'||e.key==='N')&&!/INPUT|SELECT/.test(document.activeElement.tagName))document.body.classList.toggle('notes')});
 init().catch(e=>{log('start-up failed: '+e,'bad')});
 </script>
 </body></html>
