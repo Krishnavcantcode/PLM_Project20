@@ -1,0 +1,107 @@
+{
+  "shape": [
+    188400,
+    20
+  ],
+  "dtypes": {
+    "id": "str",
+    "item_id": "str",
+    "store_id": "str",
+    "state_id": "str",
+    "d": "str",
+    "day_num": "int64",
+    "date": "datetime64[us]",
+    "wm_yr_wk": "int64",
+    "weekday": "str",
+    "wday": "int64",
+    "month": "int64",
+    "year": "int64",
+    "event_name_1": "str",
+    "event_type_1": "str",
+    "is_event": "bool",
+    "snap": "int64",
+    "sell_price": "float64",
+    "sales": "int64",
+    "christmas": "bool",
+    "likely_stockout": "bool"
+  },
+  "missing_by_column": {
+    "event_name_1": 172800,
+    "event_type_1": 172800
+  },
+  "duplicate_rows": 0,
+  "describe_sales": {
+    "mean": 19.352,
+    "median": 13.0,
+    "variance": 445.168,
+    "std": 21.099,
+    "min": 0.0,
+    "max": 461.0,
+    "q1": 6.0,
+    "q3": 26.0,
+    "iqr": 20.0
+  },
+  "describe_price": {
+    "mean": 1.959,
+    "median": 1.68,
+    "variance": 1.071,
+    "std": 1.035,
+    "min": 0.05,
+    "max": 4.98,
+    "q1": 1.5,
+    "q3": 1.88,
+    "iqr": 0.3799999999999999
+  },
+  "iqr_outliers_rows": 4060,
+  "iqr_outliers_pct": 2.15,
+  "iqr_outliers_on_event_days_pct": 10.4,
+  "event_day_share_pct": 8.3,
+  "issue_christmas_rows": 600,
+  "issue_christmas_mean_sales": 0.047,
+  "issue_normal_mean_sales": 19.414,
+  "issue_stockout_rows": 11185,
+  "issue_stockout_pct": 5.94,
+  "issue_stockout_series_affected": 109,
+  "issue_zero_sales_pct": 10.53,
+  "issue_missing_price_rows": 0,
+  "weekday_mean_sales": {
+    "Monday": 17.73,
+    "Tuesday": 16.65,
+    "Wednesday": 16.54,
+    "Thursday": 17.29,
+    "Friday": 19.69,
+    "Saturday": 24.12,
+    "Sunday": 23.41
+  },
+  "snap_mean_sales": {
+    "CA": {
+      "Non-SNAP day": 18.59,
+      "SNAP day": 19.62
+    },
+    "TX": {
+      "Non-SNAP day": 22.1,
+      "SNAP day": 23.9
+    },
+    "WI": {
+      "Non-SNAP day": 15.84,
+      "SNAP day": 18.68
+    }
+  },
+  "snap_uplift_pct": {
+    "CA": 5.6,
+    "TX": 8.2,
+    "WI": 17.9
+  },
+  "corr_with_sales": {
+    "sales": 1.0,
+    "lag_7": 0.721,
+    "lag_28": 0.626,
+    "roll_mean_7": 0.736,
+    "sell_price": -0.021,
+    "snap": 0.042,
+    "wday": -0.091,
+    "month": 0.017,
+    "is_event": 0.001
+  },
+  "stockout_example_id": "FOODS_3_234_TX_1"
+}

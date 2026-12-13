@@ -1,0 +1,279 @@
+{
+  "rows": {
+    "train": 130417,
+    "validation": 14844,
+    "test": 16126
+  },
+  "windows": {
+    "train": "2013-11-21 to 2015-12-06",
+    "validation": "2015-12-07 to 2016-02-28",
+    "test": "2016-02-29 to 2016-05-22"
+  },
+  "feature_selection": {
+    "mutual_information": {
+      "rmean_28": 0.5974,
+      "rmean_7": 0.5801,
+      "lag_7": 0.5143,
+      "lag_14": 0.4601,
+      "lag_21": 0.4597,
+      "lag_28": 0.4472,
+      "rstd_28": 0.4198,
+      "item_id": 0.1858,
+      "sell_price": 0.1153,
+      "store_id": 0.0914,
+      "state_id": 0.0228,
+      "month": 0.0138,
+      "wday": 0.0135,
+      "price_rel": 0.0091,
+      "snap": 0.0039,
+      "is_event": 0.0008
+    },
+    "lgb_gain_share": {
+      "rmean_28": 0.6991,
+      "rmean_7": 0.0857,
+      "lag_7": 0.0724,
+      "item_id": 0.0243,
+      "wday": 0.0184,
+      "rstd_28": 0.017,
+      "lag_28": 0.0144,
+      "lag_14": 0.0128,
+      "store_id": 0.0115,
+      "price_rel": 0.0107,
+      "lag_21": 0.0106,
+      "month": 0.0078,
+      "sell_price": 0.0067,
+      "snap": 0.0051,
+      "state_id": 0.0021,
+      "is_event": 0.0014
+    },
+    "rule": "drop if bottom-3 in both MI and LightGBM gain",
+    "dropped": [
+      "is_event",
+      "snap"
+    ],
+    "selected": [
+      "lag_7",
+      "lag_14",
+      "lag_21",
+      "lag_28",
+      "rmean_7",
+      "rmean_28",
+      "rstd_28",
+      "wday",
+      "month",
+      "sell_price",
+      "price_rel",
+      "store_id",
+      "item_id",
+      "state_id"
+    ]
+  },
+  "validation_comparison": {
+    "Seasonal naive (baseline)": {
+      "MAE": 7.855808444439356,
+      "RMSE": 12.799398977347026,
+      "R2": 0.5489416391548961,
+      "WAPE": 0.387084806773169
+    },
+    "Ridge regression": {
+      "MAE": 6.72308212242081,
+      "RMSE": 10.980720541397362,
+      "R2": 0.6680174462828601,
+      "WAPE": 0.3312711814045679
+    },
+    "LightGBM (default)": {
+      "MAE": 6.218318887077695,
+      "RMSE": 10.22125684921607,
+      "R2": 0.7123514513781165,
+      "WAPE": 0.3063996254341202
+    },
+    "LightGBM (Optuna-tuned)": {
+      "MAE": 6.175430953781032,
+      "RMSE": 10.17130653488344,
+      "R2": 0.7151560042376746,
+      "WAPE": 0.3042863779573706
+    }
+  },
+  "optuna": {
+    "n_trials": 25,
+    "sampler": "TPE (Bayesian)",
+    "objective": "validation MAE",
+    "best_params": {
+      "learning_rate": 0.010143461946764925,
+      "num_leaves": 158,
+      "min_child_samples": 48,
+      "feature_fraction": 0.7500401159702876,
+      "lambda_l2": 0.17207766643210148,
+      "tweedie_variance_power": 1.2239568949932462
+    },
+    "best_iteration": 648,
+    "best_val_MAE": 6.175430953781032,
+    "default_val_MAE": 6.218318887077695,
+    "search_seconds": 155.3,
+    "search_space": {
+      "learning_rate": "0.01-0.2 (log)",
+      "num_leaves": "15-255 (log)",
+      "min_child_samples": "10-300 (log)",
+      "feature_fraction": "0.5-1.0",
+      "lambda_l2": "0.001-30 (log)",
+      "tweedie_variance_power": "1.05-1.6"
+    },
+    "param_importance": {
+      "lambda_l2": 0.318,
+      "feature_fraction": 0.295,
+      "min_child_samples": 0.188,
+      "learning_rate": 0.1,
+      "tweedie_variance_power": 0.08,
+      "num_leaves": 0.02
+    }
+  },
+  "test_comparison": {
+    "Seasonal naive (baseline)": {
+      "MAE": 7.750268674678877,
+      "RMSE": 11.857306982434155,
+      "R2": 0.6302490254894617,
+      "WAPE": 0.363106321191728
+    },
+    "Ridge regression": {
+      "MAE": 6.388261681647913,
+      "RMSE": 9.67832079986007,
+      "R2": 0.7536587015641256,
+      "WAPE": 0.29929519806348726
+    },
+    "LightGBM (Optuna-tuned)": {
+      "MAE": 6.082606351636032,
+      "RMSE": 9.301742964402832,
+      "R2": 0.7724557483192916,
+      "WAPE": 0.2849750000043075
+    }
+  },
+  "requirement_nfr1": {
+    "criterion": "WAPE_model <= 0.9 x WAPE_baseline on test",
+    "WAPE_model": 0.2849750000043075,
+    "WAPE_baseline": 0.363106321191728,
+    "threshold": 0.3267956890725552,
+    "met": true
+  },
+  "calibration": {
+    "interval": "10th-90th percentile (nominal 80%)",
+    "coverage_test": 0.79009053702096,
+    "coverage_by_state": {
+      "CA": 0.7881773399014779,
+      "TX": 0.789059262329051,
+      "WI": 0.7937135720233139
+    },
+    "coverage_snap_day": 0.7840070298769771,
+    "coverage_non_snap_day": 0.7934074357991567
+  },
+  "fairness_forecast": {
+    "state_model": {
+      "by_group": {
+        "MAE": {
+          "CA": 5.7874,
+          "TX": 6.6972,
+          "WI": 5.8645
+        },
+        "WAPE": {
+          "CA": 0.2942,
+          "TX": 0.2655,
+          "WI": 0.2975
+        }
+      },
+      "difference": {
+        "MAE": 0.9098,
+        "WAPE": 0.032
+      }
+    },
+    "state_baseline": {
+      "by_group": {
+        "MAE": {
+          "CA": 7.339,
+          "TX": 8.466,
+          "WI": 7.5873
+        },
+        "WAPE": {
+          "CA": 0.3731,
+          "TX": 0.3356,
+          "WI": 0.3849
+        }
+      },
+      "difference": {
+        "MAE": 1.127,
+        "WAPE": 0.0492
+      }
+    },
+    "snap_model": {
+      "by_group": {
+        "MAE": {
+          "SNAP day": 6.1721,
+          "non-SNAP day": 6.0338
+        },
+        "WAPE": {
+          "SNAP day": 0.2761,
+          "non-SNAP day": 0.2902
+        }
+      },
+      "difference": {
+        "MAE": 0.1383,
+        "WAPE": 0.0141
+      }
+    },
+    "snap_baseline": {
+      "by_group": {
+        "MAE": {
+          "SNAP day": 7.9468,
+          "non-SNAP day": 7.6431
+        },
+        "WAPE": {
+          "SNAP day": 0.3555,
+          "non-SNAP day": 0.3676
+        }
+      },
+      "difference": {
+        "MAE": 0.3036,
+        "WAPE": 0.0121
+      }
+    }
+  },
+  "error_analysis": {
+    "MAE_event_days": 6.8329749709495236,
+    "MAE_normal_days": 6.013605770309668,
+    "worst_series_by_WAPE": {
+      "FOODS_3_234_CA_1": 1.257,
+      "FOODS_3_234_TX_1": 1.114,
+      "FOODS_3_234_WI_2": 1.102,
+      "FOODS_3_234_CA_4": 1.068,
+      "FOODS_3_234_CA_3": 1.009
+    },
+    "MAE_by_store": {
+      "CA_1": 5.921,
+      "CA_2": 5.155,
+      "CA_3": 8.654,
+      "CA_4": 3.436,
+      "TX_1": 5.834,
+      "TX_2": 7.129,
+      "TX_3": 7.162,
+      "WI_1": 3.713,
+      "WI_2": 6.758,
+      "WI_3": 7.156
+    }
+  },
+  "shap_mean_abs": {
+    "rmean_28": 0.3312,
+    "rmean_7": 0.1166,
+    "lag_7": 0.0844,
+    "wday": 0.0818,
+    "item_id": 0.0434,
+    "store_id": 0.0404,
+    "lag_28": 0.0299,
+    "rstd_28": 0.0292,
+    "lag_21": 0.0165,
+    "lag_14": 0.013,
+    "month": 0.0105,
+    "sell_price": 0.0082,
+    "price_rel": 0.0066,
+    "state_id": 0.0025
+  },
+  "residual_sd_validation": 10.139663060678405,
+  "runtime_seconds": 230.8
+}

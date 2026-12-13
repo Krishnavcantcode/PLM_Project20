@@ -1,0 +1,72 @@
+{
+  "psi": {
+    "Normal spring 2016 (test window)": {
+      "rmean_28": 0.023,
+      "rmean_7": 0.022,
+      "lag_7": 0.016,
+      "wday": 0.0,
+      "sell_price": 0.127,
+      "price_rel": 0.028,
+      "sales": 0.019
+    },
+    "Holiday season 2015 (20 Nov - 31 Dec)": {
+      "rmean_28": 0.033,
+      "rmean_7": 0.022,
+      "lag_7": 0.013,
+      "wday": 0.002,
+      "sell_price": 0.16,
+      "price_rel": 0.048,
+      "sales": 0.013
+    },
+    "Simulated price shock (+25%)": {
+      "rmean_28": 0.023,
+      "rmean_7": 0.022,
+      "lag_7": 0.016,
+      "wday": 0.0,
+      "sell_price": 3.276,
+      "price_rel": 0.028,
+      "sales": 0.019
+    }
+  },
+  "thresholds": {
+    "stable": "<0.10",
+    "watch": "0.10-0.25",
+    "drift": ">0.25"
+  },
+  "status": {
+    "Normal spring 2016 (test window)": {
+      "rmean_28": "stable",
+      "rmean_7": "stable",
+      "lag_7": "stable",
+      "wday": "stable",
+      "sell_price": "watch",
+      "price_rel": "stable",
+      "sales": "stable"
+    },
+    "Holiday season 2015 (20 Nov - 31 Dec)": {
+      "rmean_28": "stable",
+      "rmean_7": "stable",
+      "lag_7": "stable",
+      "wday": "stable",
+      "sell_price": "watch",
+      "price_rel": "stable",
+      "sales": "stable"
+    },
+    "Simulated price shock (+25%)": {
+      "rmean_28": "stable",
+      "rmean_7": "stable",
+      "lag_7": "stable",
+      "wday": "stable",
+      "sell_price": "DRIFT",
+      "price_rel": "stable",
+      "sales": "stable"
+    }
+  },
+  "retrain_trigger": "PSI > 0.25 on any top-5 SHAP feature OR rolling 7-day MAE > 1.2 x 6.08",
+  "retrain_decision": {
+    "Normal spring 2016 (test window)": false,
+    "Holiday season 2015 (20 Nov - 31 Dec)": false,
+    "Simulated price shock (+25%)": true
+  },
+  "evidently": "reports/evidently_drift_report.html (reference = training window, current = price-shock window)"
+}

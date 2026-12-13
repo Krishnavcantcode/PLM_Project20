@@ -1,0 +1,281 @@
+{
+  "assumptions": {
+    "lead_time_days": 2,
+    "holding_cost": "1% of price per unit-day",
+    "lost_sale_cost": "30% of price per unit",
+    "order_cost": "$2 per order",
+    "safety_factor_z": 1.65,
+    "stockout_days_demand": "estimated with trailing 28-day mean",
+    "test_window": "2016-02-29 to 2016-05-22",
+    "series": 200
+  },
+  "test": {
+    "Classic (s,S) rule": {
+      "total_cost": 33685.1,
+      "holding_cost": 20913.9,
+      "lost_sales_cost": 4217.2,
+      "ordering_cost": 8554.0,
+      "fill_rate": 0.9817,
+      "stockout_day_share": 0.0257,
+      "avg_units_on_shelf": 69.83,
+      "orders_placed": 4277,
+      "fill_rate_by_state": {
+        "CA": 0.9876,
+        "TX": 0.9815,
+        "WI": 0.9741
+      },
+      "fill_rate_snap_day": 0.9824,
+      "fill_rate_non_snap_day": 0.9813,
+      "stockout_rate_by_state": {
+        "CA": 0.0183,
+        "TX": 0.029,
+        "WI": 0.0321
+      },
+      "dpd_stockout_state": 0.0138,
+      "dpd_stockout_snap": 0.0008,
+      "ethical_req_1_state_gap_pp": 1.35,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": 0.11,
+      "ethical_req_2_met": true,
+      "cost_vs_classic_pct": 0.0
+    },
+    "Forecast + safety stock": {
+      "total_cost": 29991.9,
+      "holding_cost": 19631.2,
+      "lost_sales_cost": 1624.8,
+      "ordering_cost": 8736.0,
+      "fill_rate": 0.9927,
+      "stockout_day_share": 0.012,
+      "avg_units_on_shelf": 64.14,
+      "orders_placed": 4368,
+      "fill_rate_by_state": {
+        "CA": 0.9905,
+        "TX": 0.9936,
+        "WI": 0.9945
+      },
+      "fill_rate_snap_day": 0.9941,
+      "fill_rate_non_snap_day": 0.9918,
+      "stockout_rate_by_state": {
+        "CA": 0.0147,
+        "TX": 0.0115,
+        "WI": 0.0089
+      },
+      "dpd_stockout_state": 0.0058,
+      "dpd_stockout_snap": 0.0011,
+      "ethical_req_1_state_gap_pp": 0.4,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": 0.23,
+      "ethical_req_2_met": true,
+      "cost_vs_classic_pct": -11.0
+    },
+    "Q-learning agent": {
+      "total_cost": 32292.6,
+      "holding_cost": 18049.2,
+      "lost_sales_cost": 7245.4,
+      "ordering_cost": 6998.0,
+      "fill_rate": 0.9643,
+      "stockout_day_share": 0.0649,
+      "avg_units_on_shelf": 53.66,
+      "orders_placed": 3499,
+      "fill_rate_by_state": {
+        "CA": 0.9654,
+        "TX": 0.9677,
+        "WI": 0.9587
+      },
+      "fill_rate_snap_day": 0.9604,
+      "fill_rate_non_snap_day": 0.9667,
+      "stockout_rate_by_state": {
+        "CA": 0.0637,
+        "TX": 0.0627,
+        "WI": 0.0688
+      },
+      "dpd_stockout_state": 0.0062,
+      "dpd_stockout_snap": 0.0149,
+      "ethical_req_1_state_gap_pp": 0.9,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": -0.63,
+      "ethical_req_2_met": true,
+      "cost_vs_classic_pct": -4.1
+    }
+  },
+  "validation_window_rl_training": {
+    "Classic (s,S) rule": {
+      "total_cost": 34375.2,
+      "holding_cost": 21279.5,
+      "lost_sales_cost": 4841.7,
+      "ordering_cost": 8254.0,
+      "fill_rate": 0.9809,
+      "stockout_day_share": 0.0256,
+      "avg_units_on_shelf": 71.73,
+      "orders_placed": 4127,
+      "fill_rate_by_state": {
+        "CA": 0.9887,
+        "TX": 0.9814,
+        "WI": 0.9704
+      },
+      "fill_rate_snap_day": 0.9791,
+      "fill_rate_non_snap_day": 0.9817,
+      "stockout_rate_by_state": {
+        "CA": 0.0185,
+        "TX": 0.0236,
+        "WI": 0.0371
+      },
+      "dpd_stockout_state": 0.0187,
+      "dpd_stockout_snap": 0.0054,
+      "ethical_req_1_state_gap_pp": 1.83,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": -0.26,
+      "ethical_req_2_met": true
+    },
+    "Forecast + safety stock": {
+      "total_cost": 30201.5,
+      "holding_cost": 19533.7,
+      "lost_sales_cost": 2237.8,
+      "ordering_cost": 8430.0,
+      "fill_rate": 0.9907,
+      "stockout_day_share": 0.0139,
+      "avg_units_on_shelf": 64.74,
+      "orders_placed": 4215,
+      "fill_rate_by_state": {
+        "CA": 0.992,
+        "TX": 0.9891,
+        "WI": 0.9911
+      },
+      "fill_rate_snap_day": 0.9871,
+      "fill_rate_non_snap_day": 0.9924,
+      "stockout_rate_by_state": {
+        "CA": 0.0126,
+        "TX": 0.0167,
+        "WI": 0.0127
+      },
+      "dpd_stockout_state": 0.004,
+      "dpd_stockout_snap": 0.006,
+      "ethical_req_1_state_gap_pp": 0.29,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": -0.53,
+      "ethical_req_2_met": true
+    },
+    "Q-learning agent": {
+      "total_cost": 34069.9,
+      "holding_cost": 17811.5,
+      "lost_sales_cost": 9338.4,
+      "ordering_cost": 6920.0,
+      "fill_rate": 0.9542,
+      "stockout_day_share": 0.0719,
+      "avg_units_on_shelf": 54.67,
+      "orders_placed": 3460,
+      "fill_rate_by_state": {
+        "CA": 0.9581,
+        "TX": 0.9576,
+        "WI": 0.945
+      },
+      "fill_rate_snap_day": 0.9448,
+      "fill_rate_non_snap_day": 0.9584,
+      "stockout_rate_by_state": {
+        "CA": 0.0695,
+        "TX": 0.0698,
+        "WI": 0.0772
+      },
+      "dpd_stockout_state": 0.0077,
+      "dpd_stockout_snap": 0.016,
+      "ethical_req_1_state_gap_pp": 1.31,
+      "ethical_req_1_met": true,
+      "ethical_req_2_snap_gap_pp": -1.36,
+      "ethical_req_2_met": false
+    }
+  },
+  "q_table": {
+    "states": [
+      "IP/cover < 0.25",
+      "0.25-0.5",
+      "0.5-0.75",
+      "0.75-1.0",
+      "1.0-1.25",
+      "1.25-1.5",
+      "1.5-2.0",
+      "2.0-3.0",
+      "> 3.0"
+    ],
+    "actions_days_of_forecast": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "greedy_action_per_state": [
+      4,
+      4,
+      6,
+      4,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "rl_training_cost_curve": [
+    125642.0,
+    105006.4,
+    91072.3,
+    88338.2,
+    84787.1,
+    89067.7,
+    81798.1,
+    74509.9,
+    74340.5,
+    70598.8,
+    76047.1,
+    65289.3,
+    60910.1,
+    57699.7,
+    65339.2,
+    55459.4,
+    55511.1,
+    54518.4,
+    51746.5,
+    50563.9,
+    52024.0,
+    49404.8,
+    46727.4,
+    45419.0,
+    44364.7,
+    43309.4,
+    41705.7,
+    42154.1,
+    42060.0,
+    42649.1,
+    40513.4,
+    40364.9,
+    40009.2,
+    39991.2,
+    37816.0,
+    37598.0,
+    37926.5,
+    37682.5,
+    36874.1,
+    36756.2,
+    37352.0,
+    36706.8,
+    35396.3,
+    35531.1,
+    36576.8,
+    35054.7,
+    34842.6,
+    35045.2,
+    35115.8,
+    35152.1,
+    35697.5,
+    35223.5,
+    35494.8,
+    35381.4,
+    35206.8,
+    35371.4,
+    35336.1,
+    35135.1,
+    35322.3,
+    35397.1
+  ]
+}
